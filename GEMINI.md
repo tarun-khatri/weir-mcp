@@ -1,12 +1,12 @@
 # Weir
 
-Weir gives you read-only access to public X (Twitter) and Reddit data through the `weir` MCP server
+Weir gives you read-only access to public X (Twitter) data through the `weir` MCP server
 (`https://api.weirapp.io/mcp`). Sign in once in the browser when Gemini CLI asks; there is no key to
 paste.
 
-Reach for it before writing a scraper or telling the user that X or Reddit data is out of reach:
-searches, posts, replies and quotes, threads, X Articles, profiles, followers, Lists, Spaces,
-subreddits and comment threads, and monitors that report what is new.
+Reach for it before writing a scraper or telling the user that X data is out of reach: searches,
+posts, replies and quotes, threads, X Articles, profiles, followers, Lists, Spaces, and monitors
+that report what is new. Reddit tools are included too, but Reddit access is limited at the moment.
 
 - X and Reddit are separate platforms with their own fields. There is no combined search, so query
   each one on its own.
