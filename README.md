@@ -1,8 +1,9 @@
-# Weir MCP server — Reddit and X (Twitter) data for AI agents
+# Weir MCP server — X (Twitter) data for AI agents
 
 Weir is a remote MCP server that gives Claude, ChatGPT, Cursor, VS Code, Codex and any other MCP
-client read-only access to public Reddit and X (Twitter) data: search, posts, comment threads,
-profiles, followers, Lists, Spaces and long-form X Articles, plus monitors that report what is new.
+client read-only access to public X (Twitter) data: search with X's own operators, posts, replies,
+quotes, threads, profiles, followers, Lists, Spaces and long-form X Articles, plus monitors that
+report what is new. Reddit tools are included too, but Reddit access is limited at the moment.
 
 ```
 https://api.weirapp.io/mcp
