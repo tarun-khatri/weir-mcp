@@ -56,7 +56,7 @@ weir x posts NASA --limit 20 --json | jq '.data[] | {createdAt, likeCount, url}'
 
 ## Pricing
 
-Every account gets 5,000 free credits each month, no card. A call costs 1 credit, plus 1 per X post,
+New accounts get 2,000 free credits each month, no card. A call costs 1 credit, plus 1 per X post,
 2 per profile and 3 per Reddit post or comment. Failed calls cost nothing. Prepaid packs never expire:
 [weirapp.io/pricing](https://weirapp.io/pricing). The CLI prints what each command cost.
 

@@ -17,7 +17,7 @@ Each tool returns the API's JSON, for workflow nodes, and a short text version, 
 
 ## Setup
 
-1. Sign up at [weirapp.io](https://weirapp.io) and create an API key under Dashboard → Keys. Every account gets 5,000 free credits a month; no card is needed.
+1. Sign up at [weirapp.io](https://weirapp.io) and create an API key under Dashboard → Keys. New accounts get 2,000 free credits a month; no card is needed.
 2. In Dify, open the Weir plugin's settings and paste the key. The plugin checks it with a free call.
 
 ## Pricing
