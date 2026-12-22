@@ -14,16 +14,16 @@ endpoints answer `503`, uncharged. X is not affected.
 {
   "id": "1948372615540293",
   "text": "Three of our customers hit the same checkout failure today.",
-  "url": "https://x.com/patio11/status/1948372615540293",
+  "url": "https://x.com/example_dev/status/1948372615540293",
   "lang": "en",
   "conversationId": "1948372615540293",
   "inReplyToId": null,
   "author": {
-    "id": "9412",
-    "username": "patio11",
-    "name": "Patrick McKenzie",
+    "id": "1593274519387648000",
+    "username": "example_dev",
+    "name": "Example Developer",
     "verified": true,
-    "followersCount": 412903
+    "followersCount": 12840
   },
   "likeCount": 1876,
   "retweetCount": 233,
