@@ -1,0 +1,43 @@
+identity:
+  name: "get_x_user_followers"
+  author: "weirapp"
+  label:
+    en_US: "Get an account's followers"
+    zh_Hans: "获取账号的关注者"
+    ja_JP: "フォロワーを取得"
+description:
+  human:
+    en_US: "One page of the accounts that follow an X account, each with its profile. The JSON output's meta.nextCursor opens the next page."
+    zh_Hans: "读取某个 X 账号的关注者，每次一页，附带每个账号的资料。用 JSON 输出里的 meta.nextCursor 翻到下一页。"
+    ja_JP: "X アカウントのフォロワーを 1 ページずつ、プロフィール付きで取得します。JSON 出力の meta.nextCursor で次のページを開けます。"
+  llm: "Get one page of an X (Twitter) account's followers, with each follower's profile. To read on, pass meta.nextCursor from the previous result as cursor."
+parameters:
+  - name: "user"
+    type: "string"
+    form: "llm"
+    required: true
+    label:
+      en_US: "Account"
+      zh_Hans: "账号"
+      ja_JP: "アカウント"
+    human_description:
+      en_US: "Username (with or without @), profile link or numeric id."
+      zh_Hans: "用户名（可带 @）、主页链接或数字 ID。"
+      ja_JP: "ユーザー名（@ はあってもなくても可）、プロフィールのリンクか数字の ID。"
+    llm_description: "The X username, profile URL or numeric account id."
+  - name: "cursor"
+    type: "string"
+    form: "llm"
+    required: false
+    label:
+      en_US: "Next page"
+      zh_Hans: "下一页"
+      ja_JP: "次のページ"
+    human_description:
+      en_US: "Leave empty for the first page. For the next one, paste meta.nextCursor from the previous result."
+      zh_Hans: "第一页留空。要看下一页，填上一次结果里的 meta.nextCursor。"
+      ja_JP: "最初のページは空のまま。次のページは、前の結果の meta.nextCursor を入れます。"
+    llm_description: "Optional. meta.nextCursor from the previous page of the same account."
+extra:
+  python:
+    source: "tools/get_x_user_followers.py"

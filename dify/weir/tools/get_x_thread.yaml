@@ -1,6 +1,6 @@
 identity:
   name: "get_x_thread"
-  author: "tarun-khatri"
+  author: "weirapp"
   label:
     en_US: "Get an X thread"
     zh_Hans: "获取推文串"

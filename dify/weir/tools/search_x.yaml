@@ -1,6 +1,6 @@
 identity:
   name: "search_x"
-  author: "tarun-khatri"
+  author: "weirapp"
   label:
     en_US: "Search X posts"
     zh_Hans: "搜索推文"
@@ -91,6 +91,19 @@ parameters:
       zh_Hans: "在此日期或时间之前发布。"
       ja_JP: "この日付・日時より前の投稿。"
     llm_description: "Optional end (exclusive), as a date or an ISO 8601 date-time."
+  - name: "cursor"
+    type: "string"
+    form: "llm"
+    required: false
+    label:
+      en_US: "Next page"
+      zh_Hans: "下一页"
+      ja_JP: "次のページ"
+    human_description:
+      en_US: "Leave empty for the first page. For the next one, keep the other fields and paste meta.nextCursor from the previous result."
+      zh_Hans: "第一页留空。要看下一页，其他条件不变，填上一次结果里的 meta.nextCursor。"
+      ja_JP: "最初のページは空のまま。次のページは、ほかの条件を変えずに、前の結果の meta.nextCursor を入れます。"
+    llm_description: "Optional. meta.nextCursor from the previous page of the same search."
   - name: "sort"
     type: "select"
     form: "form"

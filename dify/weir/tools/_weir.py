@@ -2,7 +2,7 @@
 Weir's REST API (https://docs.weirapp.io), called with the standard library only, so the plugin
 installs nothing beyond dify_plugin.
 
-Also turns the links people paste into the ids the API takes, and posts and comments into short
+Also turns the links people paste into the ids the API takes, and posts and profiles into short
 text an agent can read alongside the JSON.
 """
 
@@ -95,19 +95,6 @@ def x_user(value: str) -> str:
     return name
 
 
-def reddit_post_id(value: str) -> str:
-    """The id from a post link (.../comments/1vdo8we/..., redd.it/1vdo8we) or the id itself."""
-    text = (value or "").strip()
-    match = (
-        re.search(r"/comments/([A-Za-z0-9]{1,13})", text)
-        or re.search(r"redd\.it/([A-Za-z0-9]{1,13})", text)
-        or re.fullmatch(r"(?:t3_)?([A-Za-z0-9]{1,13})", text)
-    )
-    if not match:
-        raise WeirError(400, "bad_post", "Give a Reddit post link or its id.")
-    return match.group(1)
-
-
 def iso_instant(value: str | None) -> str | None:
     """A date-time for since/until: a bare date (2026-10-01) becomes its start in UTC."""
     text = (value or "").strip()
@@ -153,32 +140,27 @@ def x_posts_text(posts: list[dict[str, Any]]) -> str:
     return "\n\n".join(blocks)
 
 
-def _reddit_url(permalink: str | None) -> str:
-    link = permalink or ""
-    return f"https://www.reddit.com{link}" if link.startswith("/") else link
-
-
-def reddit_posts_text(posts: list[dict[str, Any]]) -> str:
-    """One block per post: where, who, score, comments, the title and the link."""
-    if not posts:
-        return "No posts."
-    return "\n\n".join(
-        f"r/{post.get('subreddit') or '?'} · u/{post.get('author') or '?'} · "
-        f"{_count(post.get('score'))} points · {_count(post.get('numComments'))} comments\n"
-        f"{post.get('title') or ''}\n{_reddit_url(post.get('permalink'))}"
-        for post in posts
-    )
-
-
-def reddit_comments_text(comments: list[dict[str, Any]]) -> str:
-    """Comments in thread order, indented by depth."""
-    if not comments:
-        return "No comments."
-    lines = []
-    for comment in comments:
-        indent = "  " * max(int(comment.get("depth") or 0), 0)
-        body = " ".join(str(comment.get("body") or "").split())
-        lines.append(
-            f"{indent}u/{comment.get('author') or '?'} ({_count(comment.get('score'))}): {body}"
-        )
-    return "\n".join(lines)
+def x_profiles_text(profiles: list[dict[str, Any]]) -> str:
+    """One block per account: who, the counts, when it joined, the bio and the link."""
+    if not profiles:
+        return "No accounts."
+    blocks = []
+    for profile in profiles:
+        joined = str(profile.get("createdAt") or "")[:10]
+        facts = [
+            f"{_count(profile.get('followersCount'))} followers",
+            f"{_count(profile.get('followingCount'))} following",
+            f"{_count(profile.get('statusesCount'))} posts",
+        ]
+        if joined:
+            facts.append(f"joined {joined}")
+        if profile.get("location"):
+            facts.append(str(profile["location"]))
+        lines = [f"{profile.get('name') or '?'} (@{profile.get('username') or '?'})", " · ".join(facts)]
+        bio = " ".join(str(profile.get("description") or "").split())
+        if bio:
+            lines.append(bio)
+        if profile.get("url"):
+            lines.append(str(profile["url"]))
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)

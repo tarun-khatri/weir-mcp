@@ -1,6 +1,6 @@
 identity:
   name: "get_x_replies"
-  author: "tarun-khatri"
+  author: "weirapp"
   label:
     en_US: "Get replies to an X post"
     zh_Hans: "获取推文回复"

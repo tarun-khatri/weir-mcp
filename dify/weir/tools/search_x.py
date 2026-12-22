@@ -23,6 +23,7 @@ class SearchXTool(Tool):
                     "until": iso_instant(tool_parameters.get("until")),
                     "sort": tool_parameters.get("sort") or "latest",
                     "limit": as_int(tool_parameters.get("limit")) or 20,
+                    "cursor": (tool_parameters.get("cursor") or "").strip(),
                 },
             )
         except WeirError as error:

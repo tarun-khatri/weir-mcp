@@ -1,0 +1,30 @@
+identity:
+  name: "get_x_user"
+  author: "weirapp"
+  label:
+    en_US: "Get an X profile"
+    zh_Hans: "获取账号资料"
+    ja_JP: "プロフィールを取得"
+description:
+  human:
+    en_US: "An X account's public profile: name, bio, location, followers, following, posts and the date it joined."
+    zh_Hans: "读取某个 X 账号的公开资料：名称、简介、所在地、关注者数、关注数、推文数和注册日期。"
+    ja_JP: "X アカウントの公開プロフィールを取得します。名前、自己紹介、場所、フォロワー数、フォロー数、ポスト数、登録日が分かります。"
+  llm: "Get one X (Twitter) account's public profile: name, bio, location, follower, following and post counts, and when it joined."
+parameters:
+  - name: "user"
+    type: "string"
+    form: "llm"
+    required: true
+    label:
+      en_US: "Account"
+      zh_Hans: "账号"
+      ja_JP: "アカウント"
+    human_description:
+      en_US: "Username (with or without @), profile link or numeric id."
+      zh_Hans: "用户名（可带 @）、主页链接或数字 ID。"
+      ja_JP: "ユーザー名（@ はあってもなくても可）、プロフィールのリンクか数字の ID。"
+    llm_description: "The X username, profile URL or numeric account id."
+extra:
+  python:
+    source: "tools/get_x_user.py"

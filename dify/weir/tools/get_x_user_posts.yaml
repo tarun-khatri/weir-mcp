@@ -1,6 +1,6 @@
 identity:
   name: "get_x_user_posts"
-  author: "tarun-khatri"
+  author: "weirapp"
   label:
     en_US: "Get an account's posts"
     zh_Hans: "获取账号的推文"

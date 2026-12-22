@@ -16,12 +16,10 @@ from tools._weir import (  # noqa: E402
     as_int,
     call,
     iso_instant,
-    reddit_comments_text,
-    reddit_post_id,
-    reddit_posts_text,
     usernames,
     x_post_id,
     x_posts_text,
+    x_profiles_text,
     x_user,
 )
 
@@ -48,13 +46,6 @@ class PastedLinks(unittest.TestCase):
         self.assertEqual(x_user("11348282"), "11348282")
         with self.assertRaises(WeirError):
             x_user("not a name!")
-
-    def test_reddit_post_ids(self):
-        self.assertEqual(reddit_post_id("https://www.reddit.com/r/SaaS/comments/1vdo8we/pricing/"), "1vdo8we")
-        self.assertEqual(reddit_post_id("https://redd.it/1vdo8we"), "1vdo8we")
-        self.assertEqual(reddit_post_id("t3_1vdo8we"), "1vdo8we")
-        with self.assertRaises(WeirError):
-            reddit_post_id("https://www.reddit.com/r/SaaS/")
 
     def test_form_values(self):
         self.assertEqual(iso_instant("2026-10-01"), "2026-10-01T00:00:00Z")
@@ -132,16 +123,14 @@ class Text(unittest.TestCase):
         self.assertIn("@? ·  UTC · ? likes", text)
         self.assertEqual(x_posts_text([]), "No posts.")
 
-    def test_reddit(self):
-        posts = reddit_posts_text([
-            {"subreddit": "SaaS", "author": "founder", "score": 42, "numComments": 7, "title": "Usage pricing?", "permalink": "/r/SaaS/comments/1vdo8we/usage_pricing/"},
+    def test_x_profiles(self):
+        text = x_profiles_text([
+            {"username": "NASA", "name": "NASA", "description": "Explore the\nuniverse", "location": "Pale Blue Dot", "followersCount": 1234567, "followingCount": 100, "statusesCount": 5000, "createdAt": "2007-12-19T20:20:32.000Z", "url": "https://x.com/NASA"},
+            {"username": None, "name": None, "followersCount": None},
         ])
-        self.assertIn("r/SaaS · u/founder · 42 points · 7 comments\nUsage pricing?\nhttps://www.reddit.com/r/SaaS/comments/1vdo8we/usage_pricing/", posts)
-        comments = reddit_comments_text([
-            {"author": "a", "score": 10, "body": "Top level", "depth": 0},
-            {"author": "b", "score": 2, "body": "A reply\nover two lines", "depth": 1},
-        ])
-        self.assertEqual(comments, "u/a (10): Top level\n  u/b (2): A reply over two lines")
+        self.assertIn("NASA (@NASA)\n1,234,567 followers · 100 following · 5,000 posts · joined 2007-12-19 · Pale Blue Dot\nExplore the universe\nhttps://x.com/NASA", text)
+        self.assertIn("? (@?)\n? followers · ? following · ? posts", text)
+        self.assertEqual(x_profiles_text([]), "No accounts.")
 
 
 if __name__ == "__main__":
