@@ -1,0 +1,31 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Output of the Twitter (X) Scraper",
+    "description": "Every result is one row in the default dataset. A SUMMARY record in the key-value store says how each input went.",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "All results",
+            "description": "Every saved post and account, with all fields.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "posts": {
+            "type": "string",
+            "title": "Posts (short table)",
+            "description": "The main fields of each post: text, author, time, counts and link.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+        },
+        "accounts": {
+            "type": "string",
+            "title": "Accounts (short table)",
+            "description": "The main fields of each account: username, followers, bio and link.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=accounts"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Run summary",
+            "description": "Results per search, username or post, and what was skipped.",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+        }
+    }
+}

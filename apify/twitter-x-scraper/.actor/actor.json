@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "twitter-x-scraper",
+    "title": "Twitter (X) Scraper: Tweets, Profiles, Followers & Replies",
+    "description": "Scrape public X (Twitter) data: tweets by search, keyword, hashtag, user or link, plus profiles, followers, following and replies. No X account, login or cookies needed. Pay only for the results you get.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024,
+    "defaultMemoryMbytes": 256
+}

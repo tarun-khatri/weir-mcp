@@ -1,0 +1,88 @@
+{
+    "actorSpecification": 1,
+    "title": "Posts and accounts from X (Twitter)",
+    "description": "One row per saved result. `type` is `post` for posts and replies, and `user` for accounts. A null count means X did not report it, not zero.",
+    "fields": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+            "type": { "type": "string", "description": "post (posts and replies) or user (accounts).", "example": "post" },
+            "id": { "type": ["string", "null"], "description": "Numeric X id of the post or account, as a string.", "example": "1234567890123456789" },
+            "url": { "type": ["string", "null"], "description": "Link to the post or profile on x.com.", "example": "https://x.com/NASA/status/1234567890123456789" },
+            "text": { "type": ["string", "null"], "description": "Full text of the post, never cut off. Posts only.", "example": "Artemis II is on the launch pad." },
+            "createdAt": { "type": ["string", "null"], "description": "When the post was published or the account was created. ISO 8601, UTC.", "example": "2026-12-18T15:04:05.000Z" },
+            "lang": { "type": ["string", "null"], "description": "Language code X gave the post. Posts only.", "example": "en" },
+            "authorUsername": { "type": ["string", "null"], "description": "Username of the post's author, without @. Posts only.", "example": "NASA" },
+            "authorName": { "type": ["string", "null"], "description": "Display name of the author. Posts only.", "example": "NASA" },
+            "authorId": { "type": ["string", "null"], "description": "Numeric X id of the author. Posts only.", "example": "11348282" },
+            "likeCount": { "type": ["number", "null"], "description": "Posts: likes on the post. Accounts: posts the account has liked.", "example": 1520 },
+            "retweetCount": { "type": ["number", "null"], "description": "Reposts of the post. Posts only.", "example": 230 },
+            "replyCount": { "type": ["number", "null"], "description": "Replies to the post. Posts only.", "example": 95 },
+            "quoteCount": { "type": ["number", "null"], "description": "Quotes of the post. Posts only.", "example": 18 },
+            "viewCount": { "type": ["number", "null"], "description": "Views of the post. Posts only.", "example": 210000 },
+            "bookmarkCount": { "type": ["number", "null"], "description": "Bookmarks of the post. Posts only.", "example": 120 },
+            "isReply": { "type": ["boolean", "null"], "description": "True when the post answers another post. Posts only.", "example": false },
+            "isRetweet": { "type": ["boolean", "null"], "description": "True when the post is a repost. The original is in retweetedPost. Posts only.", "example": false },
+            "isQuote": { "type": ["boolean", "null"], "description": "True when the post quotes another post. The quoted post is in quotedPost. Posts only.", "example": false },
+            "username": { "type": ["string", "null"], "description": "Username without @. Accounts only.", "example": "XDevelopers" },
+            "name": { "type": ["string", "null"], "description": "Display name. Accounts only.", "example": "Developers" },
+            "description": { "type": ["string", "null"], "description": "Bio of the account. Accounts only.", "example": "Your official source for updates about the X API." },
+            "location": { "type": ["string", "null"], "description": "Location as typed on the profile. Accounts only.", "example": "Houston, TX" },
+            "followersCount": { "type": ["number", "null"], "description": "Followers of the account. Accounts only.", "example": 694892 },
+            "followingCount": { "type": ["number", "null"], "description": "Accounts it follows. Accounts only.", "example": 766 },
+            "statusesCount": { "type": ["number", "null"], "description": "Posts the account has published. Accounts only.", "example": 4397 },
+            "verified": { "type": ["boolean", "null"], "description": "True when the account has a check mark. Accounts only.", "example": true },
+            "protected": { "type": ["boolean", "null"], "description": "True when the account's posts are private. Accounts only.", "example": false },
+            "mode": { "type": ["string", "null"], "description": "What produced this row: search, user_posts, profiles, followers, following, replies or post.", "example": "search" },
+            "target": { "type": ["string", "null"], "description": "The search query, username or post id from the input that produced this row.", "example": "from:NASA artemis" }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Posts",
+            "description": "The main fields of each post.",
+            "transformation": {
+                "fields": ["text", "authorUsername", "createdAt", "likeCount", "retweetCount", "replyCount", "quoteCount", "viewCount", "url", "target"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "text": { "label": "Text", "format": "text" },
+                    "authorUsername": { "label": "Author", "format": "text" },
+                    "createdAt": { "label": "Created (UTC)", "format": "date" },
+                    "likeCount": { "label": "Likes", "format": "number" },
+                    "retweetCount": { "label": "Reposts", "format": "number" },
+                    "replyCount": { "label": "Replies", "format": "number" },
+                    "quoteCount": { "label": "Quotes", "format": "number" },
+                    "viewCount": { "label": "Views", "format": "number" },
+                    "url": { "label": "Link", "format": "link" },
+                    "target": { "label": "From input", "format": "text" }
+                }
+            }
+        },
+        "accounts": {
+            "title": "Accounts",
+            "description": "The main fields of each account.",
+            "transformation": {
+                "fields": ["username", "name", "followersCount", "followingCount", "statusesCount", "verified", "createdAt", "location", "description", "url", "target"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "username": { "label": "Username", "format": "text" },
+                    "name": { "label": "Name", "format": "text" },
+                    "followersCount": { "label": "Followers", "format": "number" },
+                    "followingCount": { "label": "Following", "format": "number" },
+                    "statusesCount": { "label": "Posts", "format": "number" },
+                    "verified": { "label": "Verified", "format": "boolean" },
+                    "createdAt": { "label": "Joined (UTC)", "format": "date" },
+                    "location": { "label": "Location", "format": "text" },
+                    "description": { "label": "Bio", "format": "text" },
+                    "url": { "label": "Profile", "format": "link" },
+                    "target": { "label": "From input", "format": "text" }
+                }
+            }
+        }
+    }
+}

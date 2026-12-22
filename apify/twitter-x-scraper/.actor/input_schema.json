@@ -1,0 +1,172 @@
+{
+    "title": "Twitter (X) Scraper",
+    "description": "Fill in one field and press Start: a search, one or more usernames, or links to posts. Every saved result is one row in the dataset. On Apify's free plan a run returns up to 20 results; on any paid plan, up to 10,000.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "searchTerms": {
+            "title": "Search queries",
+            "type": "array",
+            "description": "One query per line, up to 200 characters each. Words, #hashtags, @mentions, $cashtags, \"exact phrases\", OR and -word work, and so do X's search operators: from:, to:, lang:, since:, until:, min_faves:, filter:media, -filter:replies, url:, conversation_id:.",
+            "editor": "stringList",
+            "prefill": ["from:NASA"],
+            "sectionCaption": "What to scrape",
+            "sectionDescription": "Fill in at least one of these three fields. With \"Automatic\" below, every filled field runs."
+        },
+        "usernames": {
+            "title": "Usernames",
+            "type": "array",
+            "description": "Usernames with or without @, profile links such as https://x.com/NASA, or numeric user ids. Returns their latest posts, unless you pick Profiles, Followers or Following below.",
+            "editor": "stringList"
+        },
+        "postUrls": {
+            "title": "Post links or ids",
+            "type": "array",
+            "description": "Links such as https://x.com/NASA/status/1234567890123456789, or bare post ids. Returns those posts, or the replies under them if you pick Replies below.",
+            "editor": "stringList"
+        },
+        "mode": {
+            "title": "What to get",
+            "type": "string",
+            "description": "Automatic runs every field filled in above: searches, then the latest posts of the usernames, then the linked posts. Pick another option for profiles, followers, following or replies.",
+            "editor": "select",
+            "enum": ["auto", "search", "user_posts", "profiles", "followers", "following", "replies", "post"],
+            "enumTitles": [
+                "Automatic: every field filled in above",
+                "Posts from a search (Search queries)",
+                "Posts of accounts (Usernames)",
+                "Profiles (Usernames)",
+                "Followers (Usernames)",
+                "Following (Usernames)",
+                "Replies to posts (Post links or ids)",
+                "Posts by link (Post links or ids)"
+            ],
+            "default": "auto"
+        },
+        "maxItems": {
+            "title": "Max results in this run",
+            "type": "integer",
+            "description": "The run stops after this many results in total. You pay only for results that are saved.",
+            "editor": "number",
+            "default": 100,
+            "prefill": 20,
+            "minimum": 1,
+            "maximum": 10000
+        },
+        "maxItemsPerTarget": {
+            "title": "Max results per query, username or post",
+            "type": "integer",
+            "description": "Optional. Shares the run fairly between several inputs: with 5 usernames and 100 here, each account returns up to 100 results.",
+            "editor": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 10000
+        },
+        "sort": {
+            "title": "Search order",
+            "type": "string",
+            "description": "Latest is newest first. Top is X's own ranking by engagement.",
+            "editor": "select",
+            "enum": ["latest", "top"],
+            "enumTitles": ["Latest", "Top"],
+            "default": "latest",
+            "sectionCaption": "Search filters (optional)",
+            "sectionDescription": "These are added to every search query. You can also type the same operators into the query yourself."
+        },
+        "startDate": {
+            "title": "From date",
+            "type": "string",
+            "description": "Only posts from this day on (UTC). Format: 2026-12-01.",
+            "editor": "datepicker",
+            "dateType": "absolute"
+        },
+        "endDate": {
+            "title": "To date",
+            "type": "string",
+            "description": "Only posts up to and including this day (UTC). Format: 2026-12-20.",
+            "editor": "datepicker",
+            "dateType": "absolute"
+        },
+        "language": {
+            "title": "Language",
+            "type": "string",
+            "description": "Two-letter code of the post language, such as en, es, ja, de, fr, pt, ar or hi.",
+            "editor": "textfield",
+            "pattern": "^([A-Za-z]{2,3}(-[A-Za-z]{2,3})?)?$"
+        },
+        "author": {
+            "title": "Only posts from",
+            "type": "string",
+            "description": "One username. The same as from:username in the query.",
+            "editor": "textfield"
+        },
+        "mentioning": {
+            "title": "Only posts that mention",
+            "type": "string",
+            "description": "One username. The same as @username in the query.",
+            "editor": "textfield"
+        },
+        "minLikes": {
+            "title": "Minimum likes",
+            "type": "integer",
+            "description": "Only posts with at least this many likes.",
+            "editor": "number",
+            "nullable": true,
+            "minimum": 0
+        },
+        "minReposts": {
+            "title": "Minimum reposts",
+            "type": "integer",
+            "description": "Only posts with at least this many reposts.",
+            "editor": "number",
+            "nullable": true,
+            "minimum": 0
+        },
+        "minReplies": {
+            "title": "Minimum replies",
+            "type": "integer",
+            "description": "Only posts with at least this many replies.",
+            "editor": "number",
+            "nullable": true,
+            "minimum": 0
+        },
+        "excludeReplies": {
+            "title": "Leave out replies",
+            "type": "boolean",
+            "description": "Search returns only posts that are not replies.",
+            "editor": "checkbox",
+            "default": false
+        },
+        "excludeReposts": {
+            "title": "Leave out reposts",
+            "type": "boolean",
+            "description": "Search returns only original posts and quotes.",
+            "editor": "checkbox",
+            "default": false
+        },
+        "onlyImage": {
+            "title": "Only posts with images",
+            "type": "boolean",
+            "description": "Search returns only posts that contain an image.",
+            "editor": "checkbox",
+            "default": false
+        },
+        "onlyVideo": {
+            "title": "Only posts with video",
+            "type": "boolean",
+            "description": "Search returns only posts that contain a video.",
+            "editor": "checkbox",
+            "default": false
+        },
+        "repliesSort": {
+            "title": "Replies order",
+            "type": "string",
+            "description": "For Replies to posts. Latest is newest first; Relevance and Most liked are X's own rankings.",
+            "editor": "select",
+            "enum": ["latest", "relevance", "likes"],
+            "enumTitles": ["Latest", "Relevance", "Most liked"],
+            "default": "latest",
+            "sectionCaption": "Replies (optional)"
+        }
+    }
+}

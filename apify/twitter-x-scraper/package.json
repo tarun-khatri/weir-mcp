@@ -1,0 +1,20 @@
+{
+  "name": "twitter-x-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Apify Actor that saves public X (Twitter) data to a dataset: search results, user posts, profiles, followers, following, replies and posts by link.",
+  "type": "module",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "apify": "^3.8.0"
+  },
+  "author": "Weir",
+  "license": "MIT"
+}
