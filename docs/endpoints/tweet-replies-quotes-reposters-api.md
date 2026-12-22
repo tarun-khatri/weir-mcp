@@ -100,7 +100,7 @@ Every field, with its type, is in the reference: [`getXReplies`](https://docs.we
 
 ## Limits and caveats
 
-- Replies include replies to replies. The post itself, the posts above it and promoted posts are left out.
+- You get the direct replies, plus the replies to them that X shows inline. For every reply to one reply, call this with that reply's id. The post itself, the posts above it and promoted posts are left out.
 - X serves 30 to 40 replies a page. `limit` defaults to 20, and `limit=100` returns X's whole page.
 - `sort` takes `latest`, `relevance` or `likes`. The last two are X's own rankings, so `likes` is close to, but not strictly, highest `likeCount` first.
 - Each quote post carries the post it quotes as `quotedPost`. On quotes, `limit` is at most 20.
@@ -113,7 +113,7 @@ Every field, with its type, is in the reference: [`getXReplies`](https://docs.we
 - **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. `GET /v1/x/posts/{id}/replies` counts as 2 requests, `GET /v1/x/posts/{id}/quotes` as 2 and `GET /v1/x/posts/{id}/retweeters` as 3.
 - **When X is busy or unreachable** the call returns `503`, costs nothing, and can be retried after `Retry-After`.
 - **What a call cost.** A failed or refused call costs nothing. Every response reports what it charged in the `x-credits-charged` header and what is left in `x-credits-remaining`.
-- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X or Reddit, and it cannot read private or protected content. It is independent and not affiliated with either platform.
+- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X, and it cannot read private or protected content. It is independent and not affiliated with X Corp.
 
 ## Related
 
@@ -134,4 +134,4 @@ The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.i
 
 Then ask in plain words. For example: "Read the replies to this post and group the main reactions: https://x.com/NASA/status/2113776971603689874"
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

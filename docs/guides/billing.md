@@ -1,6 +1,6 @@
 # Billing and credits
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/billing on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/billing on 23 December 2026. That page is always the current version.
 
 Weir is prepaid. You hold a balance of credits, every successful call spends some, and there is no
 subscription and no invoice at the end of the month. When the balance runs out, calls stop: you
@@ -27,7 +27,7 @@ platform is the expensive part whether or not it had an answer. It is added to t
 floor: a search that returns 20 X posts costs 21 credits, and one that matches nothing costs 1.
 Every operation publishes its
 price in an `x-weir-billing` extension, shown on its
-[reference page](https://docs.weirapp.io/reference/reddit/searchReddit).
+[reference page](https://docs.weirapp.io/reference/x/searchX).
 
 The 3:1 ratio between Reddit and X is not a pricing lever. Reddit results cost us more to produce,
 and it is stated openly because the honest way to compare any two APIs is a rate per thousand
@@ -43,15 +43,19 @@ results, which is how [pricing](https://weirapp.io/pricing) publishes it.
 
 ## Where credits come from
 
-- **Free grant.** 5,000 credits a month, no card needed. They arrive with your first call of the
-  month, expire when the month ends, and do not roll over. One free grant per person: if you own
-  several workspaces, your oldest one receives it.
+- **Free grant.** 2,000 credits a month, no card needed. Accounts created before 18 December 2026
+  keep 5,000 a month. They arrive with your first call of the month, expire when the month ends,
+  and do not roll over. One free grant per person: if you own several workspaces, your oldest one
+  receives it.
 - **Credit packs.** Bought in the dashboard under **Billing** by a workspace owner or admin.
   **Purchased credits never expire.**
+- **Referral credits.** 500 credits each time someone you invited signs up through your link and
+  starts using Weir, and 500 for them ([weirapp.io/refer](https://weirapp.io/refer)). They expire 90
+  days after they are added, are spent before any other credits, and never change your tier.
 
 | Pack   | Credits    | Per 1,000 X posts | Per 1,000 Reddit posts |
 | ------ | ---------- | ----------------- | ---------------------- |
-| $5     | 25,000     | $0.20             | $0.60                  |
+| $10    | 60,000     | $0.167            | $0.50                  |
 | $20    | 120,000    | $0.167            | $0.50                  |
 | $50    | 340,000    | $0.147            | $0.441                 |
 | $200   | 1,600,000  | $0.125            | $0.375                 |
@@ -59,10 +63,14 @@ results, which is how [pricing](https://weirapp.io/pricing) publishes it.
 
 Prices are in US dollars, before any sales tax or VAT, which is added at checkout. Card payments
 are processed by Dodo Payments, our merchant of record. You can also pay in USDC on Solana; see
-below.
+below. The $5 pack of 25,000 credits was retired on 18 December 2026; credits already bought with
+it, and its refunds, are unchanged.
 
-Spending always uses the credits that expire soonest first: this month's free grant before
-anything you bought.
+Packs bought from 6 December 2026 are spent before your free monthly credits; earlier packs are
+spent after them. In full, spending uses promotional and referral credits first (soonest expiry
+first), then packs bought from
+6 December 2026 (oldest first), then this month's free credits, then packs bought before that date.
+The free credits still renew on the 1st and do not roll over.
 
 ### Paying with USDC
 
@@ -85,7 +93,7 @@ Things to know:
 - **Only USDC on Solana is accepted** (mint `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`). USDT,
   SOL, or USDC sent on another chain is not credited and may not be recoverable.
 - **Pay the request, not the address.** A transfer typed by hand without the reference cannot be
-  matched automatically. If that happens, email billing@weirapp.io with the transaction signature.
+  matched automatically. If that happens, email support@weirapp.io with the transaction signature.
 - **The request is shown as payable for 30 minutes**, and Weir keeps looking for its transfer for
   24 hours, after which it is marked expired. A transfer that lands later is still credited once it
   is found: open the request again from your purchase history, or contact us.
@@ -102,7 +110,7 @@ in total, net of refunds. They never fall because you spent credits or because t
 | Tier   | Lifetime purchases | Requests/minute | Monitors | Webhooks | Hourly monitors |
 | ------ | ------------------ | --------------- | -------- | -------- | --------------- |
 | Free   | $0                 | 30              | 1        | 1        | No              |
-| Tier 1 | $5                 | 120             | 10       | 5        | Yes             |
+| Tier 1 | Any pack           | 120             | 10       | 5        | Yes             |
 | Tier 2 | $100               | 300             | 50       | 25       | Yes             |
 | Tier 3 | $500               | 600             | 200      | 100      | Yes             |
 
@@ -121,13 +129,14 @@ platform, a query's price cannot be predicted from the request alone, so reading
 modelling it.
 
 `GET /v1/usage` returns the whole picture: `balance`, what is `reserved` by calls still in flight,
-what is `available`, and how much of this month's free grant is left and when it resets.
+what is `available`, how much of this month's free grant is left and when it resets, and any
+referral credits with the date the soonest of them expire (`referralCredits`).
 
 ## Running out
 
 You get [`402`](https://docs.weirapp.io/errors) with code `quota_exceeded`, and **it is not retryable**. It clears in two
 ways only: the month's free credits return on the 1st (UTC), or someone adds credits at
-https://weirapp.io/buy. Retrying in between never works: a retry loop on a `402` runs until you
+https://weirapp.io/buy (from $10). Retrying in between never works: a retry loop on a `402` runs until you
 stop it.
 
 The error's `message` names the day free credits return and what the smallest pack costs, and
@@ -136,7 +145,9 @@ prompt.
 
 We also write to you before it happens. A free account gets one email when 80% of the month's free
 credits are used and one when they run out. An account that has bought credits gets one when less
-than a fifth of its last pack is left, and one when the balance reaches zero.
+than a fifth of its last pack is left, not counting the month's free credits, and one when the
+balance reaches zero. The first says about how many days are left at your pace over the last 14
+days, and offers the pack that would last about a month at that pace.
 
 Two other refusals look similar and are not:
 
@@ -156,14 +167,20 @@ Two other refusals look similar and are not:
 
 ## Free accounts and shared capacity
 
-X limits how many requests each of our connections may make in a fifteen-minute window. Part of
-every window is kept for workspaces that have bought credits, and their calls are served first.
-That part is 30% when a window opens, shrinks as the window runs out, and grows when paying
-customers are busy. When free accounts together have used their share, a free call gets `429` with
-`details.reason: "free_capacity"` and a `Retry-After` of when capacity returns. An account making
-its first few calls in a window is served before heavier use, and while free capacity is busy an
-account that has already made a large part of it gets `details.reason: "free_account_share"`
-instead. Neither happens to an account that has bought any credit pack.
+X limits how many requests each of our connections may make in a fifteen-minute window, and we stop
+each of them at a daily number of searches, before X would lock it. Workspaces that have bought
+credits are served first: part of every window and of every day is kept for them, and that part
+grows when they are busy. The rest is for free accounts, spread evenly over the day:
+
+- **First, everyone's first ten searches in 24 hours,** so that trying Weir works at any hour.
+- **Then regular use,** up to 50 searches in 24 hours.
+- **Then heavier free use,** which gets what the others leave.
+
+When that hour's free share is used up, a free call gets `429` with
+`details.reason: "free_capacity"` and a `Retry-After` of when capacity returns. While free capacity is
+busy, an account that has just made a large part of the calls gets
+`details.reason: "free_account_share"` instead. Neither happens to an account that has bought any
+credit pack.
 
 Two refusals can reach any account. When a window is nearly used up, an account that made a large
 part of the recent calls gets `details.reason: "heavy_account"`, so it cannot take the last calls
@@ -172,16 +189,16 @@ from everyone else. When every window is used up until it reopens, calls get
 All four are `429`, retryable after `Retry-After`, and never charged. Cached answers are never
 refused.
 
-Some new email sign-ups start with 1,000 free credits a month instead of 5,000: another recent
+Some new email sign-ups start with 1,000 free credits a month instead of 2,000: another recent
 account on the same private email domain, one mailbox written in different ways, an address at a
 throwaway email service, or a newly registered domain that runs its own mail server. Linking Google
 or GitHub under **Billing** in the dashboard, or any purchase, unlocks the full amount at once.
-Sign-ups with Google or GitHub always start with 5,000, and so do addresses at the usual mailbox
+Sign-ups with Google or GitHub always start with the full amount, and so do addresses at the usual mailbox
 providers and at universities, however many accounts share them.
 
 To tell, we look up public facts about the domain of the address, never the address itself: which
 server receives its mail and, if the domain runs its own mail server, when it was registered. That
-takes a few seconds, so a new workspace on its own domain can show 1,000 credits at first and 5,000
+takes a few seconds, so a new workspace on its own domain can show 1,000 credits at first and 2,000
 a moment later.
 
 ## Monitors
@@ -196,12 +213,16 @@ month's free grant.
 
 ## Refunds
 
-An unused credit pack can be refunded within 30 days of purchase; once its credits are being spent
-it cannot. The free grant is never refundable. See [the refund policy](https://weirapp.io/refunds).
+Within 30 days of purchase, the unused part of a credit pack can be refunded pro rata: the price
+times the credits left on the pack, divided by the credits it added. Only that pack's credits are
+removed. A pack bought before 6 December 2026 keeps the rule it was sold under: a full refund within
+30 days if none of its credits were spent. The free grant is never refundable. See
+[the refund policy](https://weirapp.io/refunds).
 
-Refunds of USDC payments are made by hand by support: email billing@weirapp.io from the workspace
-owner's address with the purchase date. The USDC is returned in full, on Solana, to the wallet that
-sent it, and the pack's credits are taken back when the refund is made.
+Refunds of USDC payments are made by hand by support: email support@weirapp.io from the workspace
+owner's address with the purchase date. The refund (the unused part, or the whole pack under the
+older rule) is returned in USDC on Solana to the wallet that sent it, and the refunded credits are
+taken back from that pack when the refund is made.
 
 ## Controlling spend
 
@@ -209,4 +230,4 @@ sent it, and the pack's credits are taken back when the refund is made.
 2. **Filter upstream.** You pay for what was returned, including what you then discard.
 3. **Bound your pagination.** See [pagination](https://docs.weirapp.io/pagination).
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

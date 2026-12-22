@@ -1,6 +1,6 @@
-# Weir docs: Reddit and X (Twitter) data API and MCP server
+# Weir docs: X (Twitter) data API and MCP server
 
-Weir is a REST API (`https://api.weirapp.io`) and a remote MCP server (`https://api.weirapp.io/mcp`) for public Reddit and X data. It is billed per result returned, and every account gets 5,000 free credits every month. These pages cover every endpoint: what it returns, its parameters, its price, and a curl and a Python example.
+Weir is a REST API (`https://api.weirapp.io`) and a remote MCP server (`https://api.weirapp.io/mcp`) for public X data. It is billed per result returned, and every account gets 2,000 free credits every month. These pages cover every endpoint: what it returns, its parameters, its price, and a curl and a Python example.
 
 ## Start here
 
@@ -23,13 +23,6 @@ Weir is a REST API (`https://api.weirapp.io`) and a remote MCP server (`https://
 - [X (Twitter) Articles API](endpoints/twitter-articles-api.md): The long-form X Article a post carries, as plain text, Markdown and blocks.
 - [X (Twitter) account location: About this account API](endpoints/twitter-account-location-api.md): Where X says an account is based, how it connects, and its username changes.
 
-### Reddit endpoints
-
-- [Reddit search API](endpoints/reddit-search-api.md): Search Reddit posts by keyword, search inside one subreddit, and find subreddits by topic.
-- [Subreddit posts and comments API](endpoints/subreddit-posts-comments-api.md): A subreddit's posts by hot, new, rising, top or controversial, its newest comments, and its details.
-- [Reddit post and comments API](endpoints/reddit-post-comments-api.md): One Reddit post, its comment tree page by page, and a bulk refresh of posts and comments.
-- [Reddit user API](endpoints/reddit-user-api.md): A Reddit account's public profile, the posts it submitted and the comments it made.
-
 ### Monitors, webhooks and account
 
 - [Monitors and webhooks API](endpoints/monitors-webhooks-api.md): Saved queries that run on a schedule and report only what is new, with signed webhook deliveries.
@@ -44,12 +37,12 @@ Weir is a REST API (`https://api.weirapp.io`) and a remote MCP server (`https://
 - [Pagination](guides/pagination.md): Cursors, the one stop condition, and how far back an X account goes.
 - [Connect with MCP](guides/mcp.md): The remote MCP server: how clients authorize, the tool list and troubleshooting.
 - [Monitors and webhooks](guides/monitors.md): Monitors, schedules, webhooks, and how to verify a delivery's signature.
-- [Response shapes](guides/response-shapes.md): What a Reddit post and an X post look like, and how fresh the data is.
+- [Response shapes](guides/response-shapes.md): What an X post looks like, and how fresh the data is.
 
 ## About these pages
 
-They were generated on 12 November 2026 from the API contract (https://api.weirapp.io/openapi.json), which has 58 operations and 56 MCP tools, and from the docs site. When a page and the docs site disagree, https://docs.weirapp.io is the current version.
+They were generated on 23 December 2026 from the API contract (https://api.weirapp.io/openapi.json), which has 49 operations and 47 MCP tools in service, and from the docs site. When a page and the docs site disagree, https://docs.weirapp.io is the current version.
 
-Weir reads public data only and is read-only: it never posts, likes, follows or sends messages. It is independent and not affiliated with X or Reddit.
+Weir reads public data only and is read-only: it never posts, likes, follows or sends messages. It is independent and not affiliated with X Corp.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

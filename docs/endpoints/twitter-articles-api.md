@@ -9,6 +9,7 @@ Base URL `https://api.weirapp.io`. Send your API key as `Authorization: Bearer <
 | Endpoint | What it does | Returns | Price in credits | MCP tool |
 | --- | --- | --- | --- | --- |
 | `GET /v1/x/posts/{id}/article` | Read an X Article | The Article, with the post and author that carry it | 1 per call + 1 per X post | `get_x_article` |
+| `GET /v1/x/articles/{id}` | Read an X Article by its own id | The Article, with the post and author that carry it | 1 per call + 1 per X post | `get_x_article_by_id` |
 
 Prices are per successful call. A failed or refused call costs nothing.
 
@@ -19,6 +20,14 @@ Prices are per successful call. A failed or refused call costs nothing.
 | Parameter | In | Type | Required | Meaning |
 | --- | --- | --- | --- | --- |
 | `id` | path | string | yes | Numeric post id: the digits after `/status/` in a post's URL. |
+
+### Parameters of the other endpoints
+
+| Endpoint | Parameters |
+| --- | --- |
+| `GET /v1/x/articles/{id}` | `id` (path, required) |
+
+Types and limits of each are in the reference: [`getXArticleById`](https://docs.weirapp.io/reference/x/getXArticleById).
 
 ## Example: curl
 
@@ -91,10 +100,10 @@ Every field, with its type, is in the reference: [`getXArticle`](https://docs.we
 - In lists of posts, such as search results and timelines, `article.text`, `article.markdown` and `article.blocks` are `null`: X sends only the preview there. Get the post, or its Article, for the body.
 - One call returns the whole Article. There is no `cursor`.
 - **Out of credits is `402`**, with code `quota_exceeded`. It is not retryable. It clears when the month's free credits return on the 1st (UTC), or when someone adds credits at https://weirapp.io/buy.
-- **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. A call here counts as 1 request.
+- **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. Each call here counts as 1 request.
 - **When X is busy or unreachable** the call returns `503`, costs nothing, and can be retried after `Retry-After`.
 - **What a call cost.** A failed or refused call costs nothing. Every response reports what it charged in the `x-credits-charged` header and what is left in `x-credits-remaining`.
-- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X or Reddit, and it cannot read private or protected content. It is independent and not affiliated with either platform.
+- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X, and it cannot read private or protected content. It is independent and not affiliated with X Corp.
 
 ## Related
 
@@ -104,7 +113,7 @@ Every field, with its type, is in the reference: [`getXArticle`](https://docs.we
 
 ## Use it from an AI app
 
-The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.io/mcp`. Each tool is named after the operation it calls and costs the same credits. The tool for this page is `get_x_article`. The app signs in with OAuth in your browser the first time, so there is no API key to paste.
+The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.io/mcp`. Each tool is named after the operation it calls and costs the same credits. The tools for this page are `get_x_article` and `get_x_article_by_id`. The app signs in with OAuth in your browser the first time, so there is no API key to paste.
 
 - **Claude:** [open Claude's Add custom connector dialog with Weir filled in](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Weir&connectorUrl=https%3A%2F%2Fapi.weirapp.io%2Fmcp), check it and confirm.
 - **Cursor:** [add Weir to Cursor](https://cursor.com/en/install-mcp?name=weir&config=eyJ1cmwiOiJodHRwczovL2FwaS53ZWlyYXBwLmlvL21jcCJ9).
@@ -114,4 +123,4 @@ The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.i
 
 Then ask in plain words. For example: "Read this X Article and give me its key claims: (paste the link of the post that shares it)"
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

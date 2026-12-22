@@ -1,0 +1,2149 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Weir: X (Twitter) Data API",
+  "version": "1.1.0",
+  "description": "Read public X (Twitter) data as JSON: search tweets with X's own operators, read any tweet by id with its replies, quotes and thread, and list profiles, followers, following and Lists. Read-only. No X developer account and no X login. Every answer has the same shape and says what it cost in X-Credits-Charged; paged calls return meta.nextCursor."
+ },
+ "servers": [
+  {
+   "url": "https://api.weirapp.io"
+  }
+ ],
+ "tags": [
+  {
+   "name": "Posts (tweets)"
+  },
+  {
+   "name": "Users and followers"
+  },
+  {
+   "name": "Lists and Spaces"
+  }
+ ],
+ "paths": {
+  "/v1/x/search": {
+   "post": {
+    "operationId": "searchX",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Search tweets",
+    "description": "Searches public X (Twitter) posts by keyword, phrase, account, hashtag, language, date and engagement. Every filter narrows the result, and at least one of `query`, `phrase`, `hashtags`, `fromUsers`, `toUsers`, `mentions`, `listId`, or `quotedPostId` is required. Paginate with `meta.nextCursor`. X's latest results can stop before the posts do, so where its own pages end, the next page searches again below the oldest post returned; the last page can come back empty.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "Words that must all appear, in any order, up to 500 characters. X search operators pass through as typed, so filters without a field of their own work here: `filter:media`, `url:example.com`, `conversation_id:123`, `-filter:replies`. `since:` and `until:` dates count whole UTC days, `until:` including its own, the same as the `since` and `until` fields. A full-width colon or minus (`filter：videos`, `－word`) is read as the plain one."
+         },
+         "phrase": {
+          "type": "string",
+          "description": "An exact phrase that must appear."
+         },
+         "anyWords": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+           "type": "string"
+          },
+          "description": "At least one of these words must appear."
+         },
+         "excludeWords": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+           "type": "string"
+          },
+          "description": "None of these words may appear."
+         },
+         "hashtags": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+           "type": "string"
+          },
+          "description": "Posts carrying any of these hashtags, with or without the `#` (a full-width `＃` works too). X also matches posts that only have the words, so those are left out: a page can come back with fewer posts than `limit`, and `meta.nextCursor` still leads on."
+         },
+         "fromUsers": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+           "type": "string"
+          },
+          "description": "Posted by any of these usernames."
+         },
+         "toUsers": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+           "type": "string"
+          },
+          "description": "Replying to any of these usernames."
+         },
+         "mentions": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+           "type": "string"
+          },
+          "description": "Mentioning any of these usernames."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language X detected, as a BCP-47 tag such as `en`. Indonesian (`id`) and Hebrew (`he`) are searched by the codes X still uses, `in` and `iw`, which is also what posts carry in `lang`. A region is dropped: `pt-BR` searches Portuguese."
+         },
+         "minLikes": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minReplies": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minReposts": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "onlyLinks": {
+          "type": "boolean",
+          "description": "Only posts containing a link."
+         },
+         "onlyOriginal": {
+          "type": "boolean",
+          "description": "Exclude replies."
+         },
+         "onlyReplies": {
+          "type": "boolean",
+          "description": "Only replies."
+         },
+         "onlyText": {
+          "type": "boolean",
+          "description": "Exclude posts with links, media or a quoted post. X applies this loosely, so posts it lets through are left out: a page can hold fewer posts than `limit` while `meta.nextCursor` still leads on."
+         },
+         "since": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Posted at or after this instant: ISO 8601 with `Z` or an offset, such as `2026-10-22T00:00:00+09:00`. Exact to the millisecond."
+         },
+         "until": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Posted before this instant: ISO 8601 with `Z` or an offset."
+         },
+         "quotedPostId": {
+          "type": "string",
+          "description": "Only posts quoting this post. \"Get quotes of a tweet\" is the dedicated endpoint for this."
+         },
+         "listId": {
+          "type": "string",
+          "description": "Only posts by members of this public List."
+         },
+         "sinceId": {
+          "type": "string",
+          "description": "Only posts newer than this post id, exclusive. The way to resume a feed: pass the newest id already seen."
+         },
+         "untilId": {
+          "type": "string",
+          "description": "Only posts older than this post id, exclusive."
+         },
+         "sort": {
+          "type": "string",
+          "enum": [
+           "latest",
+           "top"
+          ],
+          "default": "latest",
+          "description": "`latest` is newest first; `top` is X's own engagement ranking."
+         },
+         "limit": {
+          "type": "integer",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Most posts to return. X serves about 20 per page at most."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400."
+         }
+        }
+       },
+       "example": {
+        "query": "from:NASA",
+        "sort": "latest",
+        "limit": 5
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/x/posts/{id}": {
+   "get": {
+    "operationId": "getXPost",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Get a tweet by id",
+    "description": "Returns one post with its author, counters, media, and any post it quotes or reposts. 404 when the post does not exist, was deleted, or is not public.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric post id: the digits after `/status/` in a post's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2123110241130729542"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": {
+          "id": "1878432157392445440",
+          "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+          "url": "https://x.com/example_dev/status/1878432157392445440",
+          "lang": "en",
+          "createdAt": "2026-07-01T16:20:00.000Z",
+          "conversationId": "1878432157392445440",
+          "inReplyToId": null,
+          "author": {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "verified": true,
+           "followersCount": 12840,
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+          },
+          "likeCount": 482,
+          "retweetCount": 51,
+          "replyCount": 37,
+          "viewCount": 90412,
+          "quoteCount": 9,
+          "bookmarkCount": 64,
+          "media": [
+           {
+            "id": "1878432150193311744",
+            "type": "photo",
+            "url": "https://pbs.twimg.com/media/GhExample.jpg",
+            "previewImageUrl": null
+           }
+          ],
+          "entities": {
+           "hashtags": [
+            "devtools"
+           ],
+           "mentions": [
+            "example_team"
+           ],
+           "urls": [
+            "https://example.com/log"
+           ]
+          },
+          "article": null,
+          "quotedPost": null,
+          "retweetedPost": null
+         },
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/posts": {
+   "get": {
+    "operationId": "getXPosts",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Get up to 100 tweets by id",
+    "description": "Looks up many posts in one request, for hydrating ids you already hold (from a webhook, a dataset, or another response). Posts come back in the order requested. An id that cannot be returned is listed in `meta.notFound` instead of failing the request, and is not billed.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "ids",
+      "in": "query",
+      "required": true,
+      "description": "Comma-separated numeric post ids, 1 to 100, no spaces. Duplicates are ignored.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2123110241130729542"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "notFound": [
+           "1878432157392445441"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/posts/{id}/replies": {
+   "get": {
+    "operationId": "getXReplies",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Get replies to a tweet",
+    "description": "Returns the replies under a post as X lists them: the direct replies, plus any replies to them that X shows inline. For every reply to one reply, call this with that reply's id; a \"Search tweets\" query of `conversation_id:<id>` finds replies at any depth. The post itself, the posts above it, and promoted posts are left out. For the author's own continuation, use \"Get the whole thread of a tweet\". Returns at most `limit` replies; paginate with `meta.nextCursor`.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric post id: the digits after `/status/` in a post's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2123110241130729542"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "`latest` is newest first; `relevance` and `likes` are X's own rankings, so `likes` is close to, but not strictly, highest `likeCount` first.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "latest",
+        "relevance",
+        "likes"
+       ],
+       "default": "latest"
+      },
+      "example": "latest"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most replies to return. X serves 30 to 40 a page; the rest of the page comes next, through `meta.nextCursor`. 100 returns X's whole page.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 100
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/posts/{id}/thread": {
+   "get": {
+    "operationId": "getXThread",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Get the whole thread of a tweet",
+    "description": "Returns the thread a post belongs to, in reading order: the author's earlier posts it continues from, the post, and the author's continuation below it. Pass any post in the thread. Other people's replies are not included; use \"Get replies to a tweet\" for those. Assembled from X's first page of the conversation, so a thread long enough for X to fold behind \"Show more\" ends at the fold. 404 when the post does not exist.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric post id: the digits after `/status/` in a post's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2123110241130729542"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/posts/{id}/quotes": {
+   "get": {
+    "operationId": "getXQuotes",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Get quotes of a tweet",
+    "description": "Returns public posts that quote the given post, each with the quoted post embedded as `quotedPost`. Useful for tracking how a post is being discussed beyond its replies. Paginate with `meta.nextCursor`.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric post id: the digits after `/status/` in a post's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2123110241130729542"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "`latest` is newest first; `top` is X's own engagement ranking.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "latest",
+        "top"
+       ],
+       "default": "latest"
+      },
+      "example": "latest"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most posts to return. X may return fewer.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 20
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/posts/{id}/retweeters": {
+   "get": {
+    "operationId": "getXRetweeters",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Get accounts that retweeted a tweet",
+    "description": "Returns the accounts that reposted a post, as X lists them; X may cap the list for very widely reposted posts. Who liked a post is not available: X made likes private. Paginate with `meta.nextCursor`.\n\nCost: 1 credit, plus 1 credit per account returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric post id: the digits after `/status/` in a post's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2123110241130729542"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most accounts to return. X may return fewer.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 100
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "description": "Building developer tools. Posts about APIs and data.",
+           "url": "https://x.com/example_dev",
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+           "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+           "location": "Lisbon",
+           "verified": true,
+           "followersCount": 12840,
+           "followingCount": 311,
+           "statusesCount": 4210,
+           "likeCount": 9876,
+           "createdAt": "2022-11-17T15:04:05.000Z",
+           "pinnedPostIds": [
+            "1878432157392445440"
+           ],
+           "protected": false
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}": {
+   "get": {
+    "operationId": "getXUser",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get a user's profile",
+    "description": "Returns one account's profile: name, bio, counters, pinned posts, and whether it is protected. A protected account's profile is public on X, so it is returned; its posts are not. 404 when the account does not exist, is suspended, or is withheld in the country Weir reads from (X sends only a blank stub there). When X says the account is suspended, the 404 says so: `details.reason` is `suspended`. Profiles are cached for up to 30 minutes, so the counters can trail x.com by that much.\n\nCost: 1 credit, plus 2 credits per profile returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": {
+          "id": "1593274519387648000",
+          "username": "example_dev",
+          "name": "Example Developer",
+          "description": "Building developer tools. Posts about APIs and data.",
+          "url": "https://x.com/example_dev",
+          "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+          "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+          "location": "Lisbon",
+          "verified": true,
+          "followersCount": 12840,
+          "followingCount": 311,
+          "statusesCount": 4210,
+          "likeCount": 9876,
+          "createdAt": "2022-11-17T15:04:05.000Z",
+          "pinnedPostIds": [
+           "1878432157392445440"
+          ],
+          "protected": false
+         },
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users": {
+   "get": {
+    "operationId": "getXUsers",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get up to 100 profiles by id",
+    "description": "Looks up many accounts in one request, for hydrating ids you already hold, such as post authors or followers. Profiles come back in the order requested. An id that cannot be returned (suspended, deactivated, or never existed) is listed in `meta.notFound` and not billed.\n\nCost: 1 credit, plus 2 credits per profile returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "ids",
+      "in": "query",
+      "required": true,
+      "description": "Comma-separated numeric account ids, 1 to 100, no spaces. Duplicates are ignored.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "11348282,783214"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "description": "Building developer tools. Posts about APIs and data.",
+           "url": "https://x.com/example_dev",
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+           "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+           "location": "Lisbon",
+           "verified": true,
+           "followersCount": 12840,
+           "followingCount": 311,
+           "statusesCount": 4210,
+           "likeCount": 9876,
+           "createdAt": "2022-11-17T15:04:05.000Z",
+           "pinnedPostIds": [
+            "1878432157392445440"
+           ],
+           "protected": false
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "notFound": [
+           "783214"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/search": {
+   "post": {
+    "operationId": "searchXUsers",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Search users",
+    "description": "Finds accounts by name, username, or bio, ranked by X's people search. Use it to turn a person or brand name into a username before calling the other account endpoints. Paginate with `meta.nextCursor`.\n\nCost: 1 credit, plus 1 credit per account returned. A call that fails is free.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "description": "Building developer tools. Posts about APIs and data.",
+           "url": "https://x.com/example_dev",
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+           "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+           "location": "Lisbon",
+           "verified": true,
+           "followersCount": 12840,
+           "followingCount": 311,
+           "statusesCount": 4210,
+           "likeCount": 9876,
+           "createdAt": "2022-11-17T15:04:05.000Z",
+           "pinnedPostIds": [
+            "1878432157392445440"
+           ],
+           "protected": false
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "Free text matched against names, usernames, and bios, as X's people search does."
+         },
+         "limit": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Most accounts to return. X may return fewer."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400."
+         }
+        }
+       },
+       "example": {
+        "query": "nasa",
+        "limit": 5
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}/posts": {
+   "get": {
+    "operationId": "getXUserPosts",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get a user's tweets",
+    "description": "Returns an account's own posts and reposts, newest first, with any pinned post first. X keeps only the newest 800 or so posts on this tab: where they end, `data` is empty and `meta.nextCursor` is null. \"Get a user's tweets and replies\" covers the newest 3,200 posts and replies, and \"Search tweets\" with `fromUsers` and `untilId` finds older posts. 404 when the account does not exist, is suspended (then `details.reason` is `suspended`), or is protected: a protected account's posts and connections are visible only to accounts it approved.\n\nCost: 1 credit, plus 1 credit per tweet returned. The first page adds 2 credits for looking up the user. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most posts to return. X may return fewer.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 20
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}/replies": {
+   "get": {
+    "operationId": "getXUserReplies",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get a user's tweets and replies",
+    "description": "Returns the profile's Replies tab: the account's posts together with its replies to others, newest first, with any pinned post first. X keeps the newest 3,200 here, four times as many as on \"Get a user's tweets\": where they end, `data` is empty and `meta.nextCursor` is null. 404 when the account does not exist, is suspended (then `details.reason` is `suspended`), or is protected: a protected account's posts and connections are visible only to accounts it approved.\n\nCost: 1 credit, plus 1 credit per tweet returned. The first page adds 2 credits for looking up the user. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most posts to return. X may return fewer.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 20
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}/media": {
+   "get": {
+    "operationId": "getXUserMedia",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get a user's photos and videos",
+    "description": "Returns the profile's Media tab: the account's own posts that carry photos, videos, or GIFs, newest first, with the file links in each post's `media` (photos at full size). X's tab also lists posts whose only media is a link preview, such as a YouTube link; those are left out, as are posts without the asked-for `type`, so a page can hold fewer posts than `limit` while `meta.nextCursor` still leads on. 404 when the account does not exist, is suspended (then `details.reason` is `suspended`), or is protected: a protected account's posts and connections are visible only to accounts it approved.\n\nCost: 1 credit, plus 1 credit per tweet returned. The first page adds 2 credits for looking up the user. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most posts to return. X may return fewer.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 20
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "Only posts with a file of this type, like the Photos and Videos tabs in X's apps. Leave it out for every post with media.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "photo",
+        "video",
+        "animated_gif"
+       ]
+      },
+      "example": "photo"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}/followers": {
+   "get": {
+    "operationId": "getXUserFollowers",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get a user's followers",
+    "description": "Returns accounts that follow the account in the order X lists them: mostly most recent first, though X can place some accounts out of that order. X chooses the page size (up to about 70), so there is no `limit`; paginate with `meta.nextCursor`, which is null after the last page. 404 when the account does not exist, is suspended (then `details.reason` is `suspended`), or is protected: a protected account's posts and connections are visible only to accounts it approved.\n\nCost: 1 credit, plus 1 credit per account returned. The first page adds 2 credits for looking up the user. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "description": "Building developer tools. Posts about APIs and data.",
+           "url": "https://x.com/example_dev",
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+           "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+           "location": "Lisbon",
+           "verified": true,
+           "followersCount": 12840,
+           "followingCount": 311,
+           "statusesCount": 4210,
+           "likeCount": 9876,
+           "createdAt": "2022-11-17T15:04:05.000Z",
+           "pinnedPostIds": [
+            "1878432157392445440"
+           ],
+           "protected": false
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}/following": {
+   "get": {
+    "operationId": "getXUserFollowing",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get the accounts a user follows",
+    "description": "Returns accounts the account follows in the order X lists them: mostly most recent first, though X can place some accounts out of that order. X chooses the page size (up to about 70), so there is no `limit`; paginate with `meta.nextCursor`, which is null after the last page. 404 when the account does not exist, is suspended (then `details.reason` is `suspended`), or is protected: a protected account's posts and connections are visible only to accounts it approved.\n\nCost: 1 credit, plus 1 credit per account returned. The first page adds 2 credits for looking up the user. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "description": "Building developer tools. Posts about APIs and data.",
+           "url": "https://x.com/example_dev",
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+           "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+           "location": "Lisbon",
+           "verified": true,
+           "followersCount": 12840,
+           "followingCount": 311,
+           "statusesCount": 4210,
+           "likeCount": 9876,
+           "createdAt": "2022-11-17T15:04:05.000Z",
+           "pinnedPostIds": [
+            "1878432157392445440"
+           ],
+           "protected": false
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/users/{user}/about": {
+   "get": {
+    "operationId": "getXUserAbout",
+    "tags": [
+     "Users and followers"
+    ],
+    "summary": "Get a user's country and account details",
+    "description": "Returns what X shows under \"About this account\": the country X attributes the account to, how it connects to X, how many times its username has changed, and identity verification. Useful for judging whether an account is what it claims to be. 404 when the account does not exist, is suspended (then `details.reason` is `suspended`), or is protected: a protected account's posts and connections are visible only to accounts it approved.\n\nCost: 1 credit, plus 2 credits per profile returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "user",
+      "in": "path",
+      "required": true,
+      "description": "A username, with or without the `@`, or a numeric account id. An all-digit value is read as an id.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": {
+          "id": "1593274519387648000",
+          "username": "example_dev",
+          "name": "Example Developer",
+          "createdAt": "2022-11-17T15:04:05.000Z",
+          "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+          "profileImageShape": "Circle",
+          "verified": true,
+          "protected": false,
+          "aboutProfile": {
+           "accountBasedIn": "Portugal",
+           "locationAccurate": true,
+           "createdCountryAccurate": true,
+           "source": "Web App",
+           "usernameChanges": {
+            "count": 1,
+            "lastChangedAt": "2024-03-02T09:00:00.000Z"
+           }
+          },
+          "verificationInfo": {
+           "isIdentityVerified": false,
+           "verifiedSince": "2023-05-10T12:00:00.000Z"
+          }
+         },
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/lists/{id}/posts": {
+   "get": {
+    "operationId": "getXListPosts",
+    "tags": [
+     "Lists and Spaces"
+    ],
+    "summary": "Get the tweets of a List",
+    "description": "Returns recent posts from the List's members, newest first: the same feed the List shows on X. X chooses the page size (up to about 100 posts), so there is no `limit`; paginate with `meta.nextCursor`.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric List id: the digits after `/i/lists/` in a List's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "4143408"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1878432157392445440",
+           "text": "Shipping search filters for quotes and Lists today. Changelog below.",
+           "url": "https://x.com/example_dev/status/1878432157392445440",
+           "lang": "en",
+           "createdAt": "2026-07-01T16:20:00.000Z",
+           "conversationId": "1878432157392445440",
+           "inReplyToId": null,
+           "author": {
+            "id": "1593274519387648000",
+            "username": "example_dev",
+            "name": "Example Developer",
+            "verified": true,
+            "followersCount": 12840,
+            "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+           },
+           "likeCount": 482,
+           "retweetCount": 51,
+           "replyCount": 37,
+           "viewCount": 90412,
+           "quoteCount": 9,
+           "bookmarkCount": 64,
+           "media": [
+            {
+             "id": "1878432150193311744",
+             "type": "photo",
+             "url": "https://pbs.twimg.com/media/GhExample.jpg",
+             "previewImageUrl": null
+            }
+           ],
+           "entities": {
+            "hashtags": [
+             "devtools"
+            ],
+            "mentions": [
+             "example_team"
+            ],
+            "urls": [
+             "https://example.com/log"
+            ]
+           },
+           "article": null,
+           "quotedPost": null,
+           "retweetedPost": null
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/lists/{id}/members": {
+   "get": {
+    "operationId": "getXListMembers",
+    "tags": [
+     "Lists and Spaces"
+    ],
+    "summary": "Get the members of a List",
+    "description": "Returns the accounts in a List, as X orders them. Lists are curated, so this is a quick way to find the accounts that matter on a topic. Paginate with `meta.nextCursor`, which is null after the last page.\n\nCost: 1 credit, plus 1 credit per account returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric List id: the digits after `/i/lists/` in a List's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "4143408"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Most accounts to return. X may return fewer.",
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "minimum": 1,
+       "maximum": 100
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Opaque cursor from the previous page's `meta.nextCursor`. Pass it back unchanged, with the same path and query parameters; a cursor from another request is rejected with 400.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": [
+          {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "description": "Building developer tools. Posts about APIs and data.",
+           "url": "https://x.com/example_dev",
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+           "profileBannerUrl": "https://pbs.twimg.com/profile_banners/1593274519387648000/1700000000",
+           "location": "Lisbon",
+           "verified": true,
+           "followersCount": 12840,
+           "followingCount": 311,
+           "statusesCount": 4210,
+           "likeCount": 9876,
+           "createdAt": "2022-11-17T15:04:05.000Z",
+           "pinnedPostIds": [
+            "1878432157392445440"
+           ],
+           "protected": false
+          }
+         ],
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
+          "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/spaces/{id}": {
+   "get": {
+    "operationId": "getXSpace",
+    "tags": [
+     "Lists and Spaces"
+    ],
+    "summary": "Get a Space",
+    "description": "Returns a Space (a live audio room): its title, state (`NotStarted`, `Running`, or `Ended`), schedule, host, speakers, and audience counts, and whether a replay is available. Listeners are included only with `listeners=true`. 404 when the Space does not exist.\n\nCost: 1 credit, plus 2 credits per Space returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Space id: the code after `/i/spaces/` in a Space's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1EmYQXopaEYVO"
+     },
+     {
+      "name": "listeners",
+      "in": "query",
+      "required": false,
+      "description": "Include the listener list. Off by default: it can be long, and it names individuals who only listened.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true",
+        "false"
+       ],
+       "default": "false"
+      },
+      "example": "false"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": {
+          "id": "1YqKDqWqdPLJV",
+          "url": "https://x.com/i/spaces/1YqKDqWqdPLJV",
+          "state": "Ended",
+          "title": "Office hours: search filters",
+          "createdAt": "2026-07-01T17:00:00.000Z",
+          "scheduledStart": null,
+          "startedAt": "2026-07-01T17:01:00.000Z",
+          "endedAt": "2026-07-01T18:00:00.000Z",
+          "updatedAt": "2026-07-01T18:00:01.000Z",
+          "creatorId": "1593274519387648000",
+          "creator": {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "verified": true,
+           "followersCount": 12840,
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+          },
+          "isLocked": false,
+          "disallowJoin": false,
+          "isSpaceAvailableForReplay": true,
+          "isSpaceAvailableForClipping": true,
+          "totalLiveListeners": 0,
+          "totalReplayWatched": 214,
+          "participantCount": 2,
+          "participants": {
+           "admins": [
+            {
+             "id": "1593274519387648000",
+             "username": "example_dev",
+             "name": "Example Developer",
+             "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
+             "verified": true,
+             "isMutedByAdmin": false,
+             "isMutedByGuest": false
+            }
+           ],
+           "speakers": [],
+           "listeners": []
+          }
+         },
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
+  "/v1/x/posts/{id}/article": {
+   "get": {
+    "operationId": "getXArticle",
+    "tags": [
+     "Posts (tweets)"
+    ],
+    "summary": "Read an X Article (long post)",
+    "description": "Returns the X Article a post carries: title, cover image, and the full body as plain text, Markdown, and X's own blocks (headings, lists, quotes, code, links, images, and embedded posts), with every image and video in it. Pass the id of the post that shares the Article — the number in its x.com/…/status/ link; an x.com/i/article/ link carries the Article's own id, which is not a post id. A post that carries an Article has only a link as its text, so use this, or `article` on the post, to read it. 404 when the post does not exist or is not an Article.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric post id: the digits after `/status/` in a post's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2118830274431873379"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": {
+          "id": "1878430011122233344",
+          "url": "https://x.com/i/article/1878430011122233344",
+          "title": "How we cut API latency in half",
+          "previewText": "Six months ago our p95 was 900ms. This is what moved it.",
+          "coverImage": {
+           "id": "1878429990011122233",
+           "type": "photo",
+           "url": "https://pbs.twimg.com/media/GhCover.jpg",
+           "width": 1500,
+           "height": 600
+          },
+          "publishedAt": "2026-07-01T16:20:00.000Z",
+          "updatedAt": "2026-07-01T16:20:00.000Z",
+          "text": "Six months ago our p95 was 900ms. This is what moved it.\nCaching\nWe cache every lookup for 60 seconds.",
+          "markdown": "Six months ago our p95 was 900ms. This is what moved it.\n\n## Caching\n\nWe cache **every** lookup for 60 seconds.",
+          "blocks": [
+           {
+            "type": "unstyled",
+            "text": "Six months ago our p95 was 900ms. This is what moved it.",
+            "depth": 0,
+            "styles": [],
+            "entities": []
+           },
+           {
+            "type": "header-two",
+            "text": "Caching",
+            "depth": 0,
+            "styles": [],
+            "entities": []
+           },
+           {
+            "type": "unstyled",
+            "text": "We cache every lookup for 60 seconds.",
+            "depth": 0,
+            "styles": [
+             {
+              "offset": 9,
+              "length": 5,
+              "style": "Bold"
+             }
+            ],
+            "entities": []
+           }
+          ],
+          "media": [],
+          "postId": "1878432157392445440",
+          "postUrl": "https://x.com/example_dev/status/1878432157392445440",
+          "author": {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "verified": true,
+           "followersCount": 12840,
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+          }
+         },
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  }
+ }
+}

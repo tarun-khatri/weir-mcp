@@ -1,6 +1,6 @@
 # Pagination
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/pagination on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/pagination on 23 December 2026. That page is always the current version.
 
 Cursors, not page numbers.
 
@@ -13,7 +13,7 @@ can come back empty with more results behind it.
 
 ```bash
 curl --request POST \
-  --url https://api.weirapp.io/v1/reddit/search \
+  --url https://api.weirapp.io/v1/x/search \
   --header "Authorization: Bearer $WEIR_API_KEY" \
   --header 'Content-Type: application/json' \
   --data '{"query":"payment failures","cursor":"eyJ2IjoxLCJz…"}'
@@ -32,20 +32,20 @@ Change the query, start a new cursor.
 
 ## Cursors are per platform
 
-A Reddit cursor means nothing to X. Walking both means walking two cursors, and finishing one does
+An X cursor means nothing to Reddit. Walking both means walking two cursors, and finishing one does
 not stop the other.
 
 ## Every page is billed
 
-`limit` bounds one call. 100 Reddit posts cost 301 credits: 1 for the call and 3 per post. X
-serves about 20 posts per page, so 100 X posts take about five calls and cost about 105.
+`limit` bounds one call. X serves about 20 posts per page, so a page costs about 21 credits (1 for
+the call and 1 per post), and 100 posts take about five calls and cost about 105.
 
 ```ts
-async function* redditPages(query: string, maxPages: number) {
+async function* xPages(query: string, maxPages: number) {
   let cursor: string | undefined;
 
   for (let page = 0; page < maxPages; page += 1) {
-    const response = await fetch("https://api.weirapp.io/v1/reddit/search", {
+    const response = await fetch("https://api.weirapp.io/v1/x/search", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.WEIR_API_KEY}`,
@@ -63,7 +63,7 @@ async function* redditPages(query: string, maxPages: number) {
   }
 }
 
-for await (const posts of redditPages("payment failures", 20)) {
+for await (const posts of xPages("payment failures", 5)) {
   for (const post of posts) console.log(post.url);
 }
 ```
@@ -100,4 +100,4 @@ It is a signed envelope, not an offset. The signature covers the position _and_ 
 the query, so a hand-edited cursor is rejected rather than honoured. To resume tomorrow, store the
 string exactly as given.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

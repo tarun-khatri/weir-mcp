@@ -90,7 +90,7 @@ Every field, with its type, is in the reference: [`getXThread`](https://docs.wei
 - **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. A call here counts as 2 requests.
 - **When X is busy or unreachable** the call returns `503`, costs nothing, and can be retried after `Retry-After`.
 - **What a call cost.** A failed or refused call costs nothing. Every response reports what it charged in the `x-credits-charged` header and what is left in `x-credits-remaining`.
-- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X or Reddit, and it cannot read private or protected content. It is independent and not affiliated with either platform.
+- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X, and it cannot read private or protected content. It is independent and not affiliated with X Corp.
 
 ## Related
 
@@ -111,4 +111,4 @@ The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.i
 
 Then ask in plain words. For example: "Read this whole thread and summarise it: https://x.com/NASA/status/2112560726397092239"
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

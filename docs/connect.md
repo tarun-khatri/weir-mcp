@@ -1,6 +1,6 @@
-# Add Twitter (X) and Reddit data to Claude, ChatGPT, Cursor, Codex and VS Code
+# Add X (Twitter) data to Claude, ChatGPT, Cursor, Codex and VS Code
 
-Weir is a remote MCP server at `https://api.weirapp.io/mcp`. Add it to an AI app once, and the app can search and read public X (Twitter) and Reddit data: posts, replies, threads, profiles, followers, Lists, subreddits and comments. There is nothing to install and no key to paste, because the app signs in with OAuth in your browser. Every account gets 5,000 free credits every month, with no card.
+Weir is a remote MCP server at `https://api.weirapp.io/mcp`. Add it to an AI app once, and the app can search and read public X data: posts, replies, threads, profiles, followers, Lists and Articles. There is nothing to install and no key to paste, because the app signs in with OAuth in your browser. Every account gets 2,000 free credits every month, with no card.
 
 | App | How to add Weir |
 | --- | --- |
@@ -17,7 +17,7 @@ One click: [open Claude's Add custom connector dialog with Weir filled in](https
 
 By hand:
 
-1. On Pro and Max, open **Customize**, then **Connectors**, then **+ Add**, then **Add custom connector**. On Team and Enterprise, open **Organization settings**, then **Connectors**, then **Add**, then **Custom**, then **Web**. On Team, only Owners can add one.
+1. On Pro and Max, open **Customize**, then **Connectors**, then **+ Add**, then **Add custom connector** (newer versions of Claude call this page Plugins). On Team and Enterprise, open **Organization settings**, then **Connectors**, then **Add**, then **Custom**, then **Web**. On Team, only Owners can add one.
 2. Name it `Weir` and paste the URL `https://api.weirapp.io/mcp`.
 3. Leave the authentication settings as Claude detects them, and connect. Sign in to Weir and approve.
 
@@ -30,7 +30,7 @@ It works in Claude on the web, Claude Desktop and the mobile apps: the connector
 3. Accept the warning, choose **Create as a plugin**, and install it. Sign in to Weir and approve when asked.
 4. In a chat, mention `@Weir` to use it.
 
-Custom MCP servers are available on ChatGPT Business and Enterprise/Edu, on the web. Pro accounts can connect one with read and fetch permissions. On Business, only admins and owners can add one. You do not need to turn on developer mode first.
+OpenAI names ChatGPT Business, Enterprise and Edu for custom MCP servers, on the web only. On Business, only admins and owners can add one. On any other plan, open Plugins: if **Add custom MCP server** is there, you can use it. You do not need to turn on developer mode first.
 
 ## Cursor
 
@@ -104,12 +104,12 @@ Ask the app: "What's my Weir usage?" It should call `get_usage`, which is free, 
 
 ## What the app can do, and what it costs
 
-Every connection gets 45 tools: search, posts, replies, threads, profiles, followers, Lists, Spaces and Articles on X, search, subreddits, posts, comments and users on Reddit, and your own usage and monitors. A connection that was granted monitor or webhook access when it was approved gets 11 more, to create and change monitors and webhooks. Each tool costs the same credits as its endpoint, and a failed or refused call costs nothing. The [endpoint pages](README.md#endpoints) list every tool with its price, and [Pricing](pricing.md) shows what 1,000 results cost.
+Every connection gets 34 tools: search, posts, replies, threads, profiles, followers, Lists, Spaces and Articles on X, and your own usage and monitors. A connection that was granted monitor or webhook access when it was approved gets 13 more, to create and change monitors and webhooks. Each tool costs the same credits as its endpoint, and a failed or refused call costs nothing. The [endpoint pages](README.md#endpoints) list every tool with its price, and [Pricing](pricing.md) shows what 1,000 results cost.
 
-Weir reads public data only and is read-only: it never posts, likes, follows or sends messages. It is independent and not affiliated with X or Reddit.
+Weir reads public data only and is read-only: it never posts, likes, follows or sends messages. It is independent and not affiliated with X Corp.
 
 ## Other apps
 
 Setup for more clients and frameworks is on the docs site: https://docs.weirapp.io/mcp, https://docs.weirapp.io/mcp-coding-agents and https://docs.weirapp.io/mcp-chat-apps. The guide in this folder is [Connect with MCP](guides/mcp.md).
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

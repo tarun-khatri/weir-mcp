@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "weir",
+  "version": "1.2.0",
+  "description": "Public X (Twitter) data for AI agents: search posts with X's own operators, read posts, threads, replies, profiles, followers, Lists and Spaces, and run monitors. Remote MCP server with OAuth sign-in; read-only.",
+  "author": {
+    "name": "Weir",
+    "email": "support@weirapp.io",
+    "url": "https://weirapp.io"
+  },
+  "homepage": "https://weirapp.io",
+  "repository": "https://github.com/tarun-khatri/weir-mcp",
+  "license": "MIT",
+  "keywords": [
+    "twitter",
+    "x",
+    "tweets",
+    "social-data",
+    "social-listening",
+    "mcp"
+  ]
+}

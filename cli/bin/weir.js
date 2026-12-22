@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// weir: the command line for Weir (https://weirapp.io), public X (Twitter) and Reddit data.
+// weir: the command line for Weir (https://weirapp.io), public X (Twitter) data.
 // No dependencies; Node.js 18 or later (global fetch). MIT licensed.
 
 import { mkdirSync, readFileSync, writeFileSync, rmSync, chmodSync } from "node:fs";
@@ -10,7 +10,7 @@ import { createInterface } from "node:readline";
 const VERSION = "0.1.0";
 const DEFAULT_API = "https://api.weirapp.io";
 
-const HELP = `weir ${VERSION}: public X (Twitter) and Reddit data from the command line.
+const HELP = `weir ${VERSION}: public X (Twitter) data from the command line.
 
 Setup
   weir login [--key KEY]        Save your API key (get one free at https://weirapp.io/signup)
@@ -28,7 +28,7 @@ X (Twitter)
   weir x replies <id|link>      Replies to a post (--limit N --pages N)
   weir x followers <handle>     Followers (--pages N)
 
-Reddit
+Reddit (paused: Reddit refuses almost every request at the moment; failed calls are free)
   weir reddit search <query>    Search Reddit (--subreddit name --sort --time --limit N)
   weir reddit posts <subreddit> A subreddit's posts (--sort hot|new|top --limit N)
   weir reddit post <id>         One post
@@ -41,7 +41,7 @@ More
 Flags: --json prints the raw JSON; --api-url URL overrides ${DEFAULT_API}.
 Your key comes from --key, then WEIR_API_KEY, then the saved config.
 Costs: 1 credit per call plus 1 per X post, 2 per profile, 3 per Reddit post; failed calls are free.
-5,000 free credits every month. Docs: https://docs.weirapp.io`;
+2,000 free credits a month for new accounts. Docs: https://docs.weirapp.io`;
 
 // ---------- arguments ----------
 

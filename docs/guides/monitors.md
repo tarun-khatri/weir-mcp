@@ -1,6 +1,6 @@
 # Monitors and webhooks
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/monitors on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/monitors on 23 December 2026. That page is always the current version.
 
 A monitor watches something on a schedule and reports only what is new.
 
@@ -14,7 +14,7 @@ curl --request POST \
     "target": {
       "kind": "search",
       "query": "checkout failing",
-      "sources": ["reddit", "x"]
+      "sources": ["x"]
     },
     "schedule": "daily"
   }'
@@ -30,9 +30,12 @@ curl --request POST \
 | `subreddit` | One community's new posts | `subreddit`, optional `query`, optional `includeNsfw` |
 | `subreddit_comments` | One community's new comments | `subreddit`, optional `query`, optional `includeNsfw` |
 | `reddit_user` | One Reddit account's posts and comments | `username`, optional `include`, optional `includeNsfw` |
-| `x_user` | One account's posts | `handle` |
+| `x_user` | One account's posts | `handle`, optional `skipReposts`, optional `minLikes`, optional `query` |
 | `reddit_thread` | New comments on one Reddit post | `postId` |
 | `x_thread` | New replies to one X post | `postId` |
+
+The Reddit kinds are paused with the rest of Reddit (it has refused Weir's servers since 3 November
+2026): their runs fail, and are not charged.
 
 Leave `query` off a `subreddit` target to be told about every new post in the community. A `subreddit` or
 `subreddit_comments` target takes one community or up to 10 joined with `+` (`saas+startups`).
@@ -61,15 +64,91 @@ returns posts too); the others return posts. Each result says which it is in `it
 An `x_user` monitor resolves the handle once and follows the account by its numeric id after that,
 so it keeps working if the account is renamed.
 
-| Schedule | Runs                                            |
-| -------- | ----------------------------------------------- |
-| `manual` | Only when you call `POST /v1/monitors/{id}/run` |
-| `hourly` | Every hour. Paid tiers only                     |
-| `daily`  | Every day (the default)                         |
-| `weekly` | Every week                                      |
+### Filtering an account watch
+
+An `x_user` target takes three optional filters, applied to each post the account publishes:
+
+| Field         | Keeps                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------- |
+| `skipReposts` | `true` leaves out the account's reposts of other people's posts. Quotes are kept       |
+| `minLikes`    | Only posts with at least this many likes                                               |
+| `query`       | Only posts with these words, matched like a `subreddit_comments` query (`-word`, `OR`) |
+
+```json
+{
+  "kind": "x_user",
+  "handle": "nasa",
+  "skipReposts": true,
+  "minLikes": 500,
+  "query": "launch OR Artemis"
+}
+```
+
+A post that does not pass is not stored, so the next run looks at it again. With `minLikes`, that
+means a post is sent when it reaches the number, as long as it is still among the account's newest
+posts. Pair it with a `15min` or `hourly` schedule. A repost is judged by the original's text and
+likes.
+
+## Schedules
+
+| Schedule | Runs                                                                                   |
+| -------- | -------------------------------------------------------------------------------------- |
+| `manual` | Only when you call `POST /v1/monitors/{id}/run`                                        |
+| `15min`  | Every 15 minutes. Paid tiers: 2 monitors at once on Tier 1, 10 on Tier 2, 25 on Tier 3 |
+| `hourly` | Every hour. Any credit purchase unlocks it                                             |
+| `daily`  | Every day (the default)                                                                |
+| `weekly` | Every week                                                                             |
 
 How many monitors you can keep depends on your tier: one on the free tier, more on paid tiers.
-`GET /v1/limits` returns the number for your account. Going over returns `409`.
+`GET /v1/limits` returns the numbers for your account, including `fifteenMinuteMonitors`. Going
+over returns `409` with `details.resource` naming the limit (`monitors`, `schedule` or
+`fast_schedule`).
+
+A 15-minute slot is taken only while the monitor is active: pausing one frees it, and resuming it
+checks again. The service also has a ceiling on 15-minute monitors in total, since they share
+capacity with live API calls; if it is full, the `409` says so with `details.reason: "capacity"`,
+and `hourly` still works.
+
+On the free tier, `POST /v1/monitors/{id}/run` runs each monitor by hand once an hour (a `429`
+with `Retry-After` until the next hour). Scheduled runs are not affected, and any credit purchase
+lifts it.
+
+## Start from now
+
+A new monitor's first run finds what is already there: an account watch finds the account's latest
+20 posts. Create it with `"startFrom": "now"` to keep those out of your webhook. The first run
+stores them, so they are listed in `/results` and billed as usual, but sends nothing; every run
+after that sends only what is new.
+
+```json
+{
+  "name": "Posts by @nasa",
+  "target": { "kind": "x_user", "handle": "nasa" },
+  "schedule": "15min",
+  "startFrom": "now"
+}
+```
+
+`baselinePending` on the monitor is `true` until that first run has happened. `PATCH` a monitor
+with `"startFrom": "now"` to do it again, for example with a new target. In the dashboard it is a
+checkbox, on by default for new monitors.
+
+## RSS feeds
+
+Every monitor can publish an RSS 2.0 feed of its 50 newest results, for a feed reader, Slack's
+`/feed subscribe`, or Zapier, Make, n8n and IFTTT.
+
+```bash
+curl --request POST \
+  --url "https://api.weirapp.io/v1/monitors/$MONITOR_ID/feed" \
+  --header "Authorization: Bearer $WEIR_API_KEY"
+# {"data":{"feedUrl":"https://weirapp.io/feeds/…"}}
+```
+
+The URL is the only key, because feed readers cannot send one: anyone who has it can read the feed.
+Calling `POST` again gives a new URL and stops the old one working; `DELETE` turns the feed off.
+Reading a feed is free. The monitor's `feedUrl` shows the current URL, or `null` while it is off, and
+the dashboard shows it on the monitor's page.
 
 ## "New" means new content, not a new id
 
@@ -116,8 +195,11 @@ The signing secret is returned **once**. Point a monitor at the webhook with its
 | `monitor.result.created` | A run found something new. One delivery per run, up to 25 items |
 | `webhook.test`           | You call `POST /v1/webhooks/{id}/test`                          |
 
-You can also subscribe to `monitor.run.failed`, but no deliveries are sent for it yet. Read a
-monitor's `/runs` to catch a run that failed.
+Subscribe to `monitor.run.failed` to hear when a run fails after its retries: the delivery names the
+monitor and the run and carries an `errorSummary`, and Slack, Discord and Telegram get it as one
+readable sentence. A run that fails is tried again after 1, 5, 15 and 20 minutes, and gives up after
+the fifth try; only a run that succeeds is charged. A monitor's `/runs` lists every run with its
+outcome.
 
 How many webhooks you can keep depends on your tier, the same way as monitors.
 
@@ -134,8 +216,9 @@ and up to five of them with their links.
 | Telegram | Your bot's `sendMessage` URL with the chat's id: `https://api.telegram.org/bot<token>/sendMessage?chat_id=<chat id>` |
 
 For Telegram, create a bot with @BotFather, add it to the chat, and put the chat's id in the URL.
-`POST /v1/webhooks/{id}/test` sends a test message, so you can check the channel before a monitor
-runs. Discord messages never ping anyone, whatever a post says.
+`POST /v1/webhooks/{id}/test`, or **Send test** on the dashboard's Webhooks page, sends a test
+message, so you can check the channel before a monitor runs. Discord messages never ping anyone,
+whatever a post says.
 
 Treat these URLs as secrets: anyone who has one can post to your channel. The chat apps don't check
 Weir's signature, so there is nothing to verify on that side.
@@ -292,4 +375,4 @@ Read the body with `io.ReadAll(r.Body)` before decoding it.
 `POST /v1/webhooks/{id}/test` sends a real signed delivery, free. Its `data` is empty, and calls
 within the same minute send one delivery between them.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

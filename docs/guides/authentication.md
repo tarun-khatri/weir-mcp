@@ -1,6 +1,6 @@
 # Authentication
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/authentication on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/authentication on 23 December 2026. That page is always the current version.
 
 Two ways in. The REST API takes an API key. The [MCP server](https://docs.weirapp.io/mcp) takes an API key too, or signs
 your client in with OAuth so you never handle a key.
@@ -36,7 +36,7 @@ days and rotates on every use.
 Each approved connection appears under [API keys](https://weirapp.io/dashboard/keys) as
 `<client> (MCP)`. Revoke it there to disconnect that client.
 
-A connection can read Reddit and X and see your usage. It gets monitor and webhook access only if
+A connection can read X (and Reddit, while it is not paused) and see your usage. It gets monitor and webhook access only if
 you grant it on the approval screen. Clients that cannot open a browser use an API key on the same
 URL instead. [MCP](https://docs.weirapp.io/mcp) lists which client does which.
 
@@ -96,4 +96,4 @@ curl --url https://api.weirapp.io/v1/whoami \
 
 It costs nothing, so it is always safe as a connectivity check.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

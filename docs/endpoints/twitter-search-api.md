@@ -1,6 +1,6 @@
 # Twitter (X) search API
 
-`POST /v1/x/search` searches public X (Twitter) posts by keyword, phrase, account, hashtag, language, date and engagement. It returns the matching posts in X's own field names, each with its author, text, counts, media and links. It costs 1 credit per call plus 1 credit per post returned: about $0.105 to $0.21 per 1,000 posts at about 20 posts a page, depending on the credit pack.
+`POST /v1/x/search` searches public X (Twitter) posts by keyword, phrase, account, hashtag, language, date and engagement. It returns the matching posts in X's own field names, each with its author, text, counts, media and links. It costs 1 credit per call plus 1 credit per post returned: about $0.105 to $0.175 per 1,000 posts at about 20 posts a page, depending on the credit pack.
 
 ## Endpoints
 
@@ -18,7 +18,7 @@ These go in a JSON body.
 
 | Parameter | In | Type | Required | Meaning |
 | --- | --- | --- | --- | --- |
-| `query` | body | string | no | Words that must all appear, in any order. X search operators pass through as typed, so filters without a field of their own work here: `filter:media`, `url:example.com`, `conversation_id:123`, `-filter:replies`. A full-width colon or minus after an operator name (`filter：videos`) is read as the plain one. Up to 200 characters. |
+| `query` | body | string | no | Words that must all appear, in any order, up to 500 characters. X search operators pass through as typed, so filters without a field of their own work here: `filter:media`, `url:example.com`, `conversation_id:123`, `-filter:replies`. `since:` and `until:` dates count whole UTC days, `until:` including its own, the same as the `since` and `until` fields. A full-width colon or minus (`filter：videos`, `－word`) is read as the plain one. Up to 500 characters. |
 | `phrase` | body | string | no | An exact phrase that must appear. Up to 200 characters. |
 | `anyWords` | body | array of string | no | At least one of these words must appear. Up to 20 items. |
 | `excludeWords` | body | array of string | no | None of these words may appear. Up to 20 items. |
@@ -33,7 +33,7 @@ These go in a JSON body.
 | `onlyLinks` | body | boolean | no | Only posts containing a link. |
 | `onlyOriginal` | body | boolean | no | Exclude replies. |
 | `onlyReplies` | body | boolean | no | Only replies. |
-| `onlyText` | body | boolean | no | Exclude posts with links. |
+| `onlyText` | body | boolean | no | Exclude posts with links, media or a quoted post. X applies this loosely, so posts it lets through are left out: a page can hold fewer posts than `limit` while `meta.nextCursor` still leads on. |
 | `since` | body | string (date-time) | no | Posted at or after this instant: ISO 8601 with `Z` or an offset, such as `2026-10-22T00:00:00+09:00`. Exact to the millisecond. |
 | `until` | body | string (date-time) | no | Posted before this instant: ISO 8601 with `Z` or an offset. |
 | `quotedPostId` | body | string | no | Only posts quoting this post. `GET /v1/x/posts/{id}/quotes` is the dedicated endpoint for this. |
@@ -129,7 +129,7 @@ Every field, with its type, is in the reference: [`searchX`](https://docs.weirap
 - **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. A call here counts as 2 requests.
 - **When X is busy or unreachable** the call returns `503`, costs nothing, and can be retried after `Retry-After`.
 - **What a call cost.** A failed or refused call costs nothing. Every response reports what it charged in the `x-credits-charged` header and what is left in `x-credits-remaining`.
-- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X or Reddit, and it cannot read private or protected content. It is independent and not affiliated with either platform.
+- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X, and it cannot read private or protected content. It is independent and not affiliated with X Corp.
 
 ## Related
 
@@ -150,4 +150,4 @@ The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.i
 
 Then ask in plain words. For example: "Find the latest posts from @NASA about the Moon and list them with links."
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

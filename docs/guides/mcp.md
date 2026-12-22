@@ -1,6 +1,6 @@
 # Connect with MCP
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/mcp on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/mcp on 23 December 2026. That page is always the current version.
 
 Weir runs a remote MCP server. Point any MCP client at this URL:
 
@@ -9,6 +9,8 @@ https://api.weirapp.io/mcp
 ```
 
 There is nothing to install. The server speaks Streamable HTTP, so no client needs a local bridge.
+It is in the official MCP Registry as `io.weirapp/weir`, and on
+[Glama](https://glama.ai/mcp/connectors/io.weirapp/weir).
 
 ## Two ways to authorize
 
@@ -63,9 +65,9 @@ The client decides which one it uses.
 | AutoGen and Agent Framework       | Key             | [AutoGen guide](https://weirapp.io/integrations/autogen)                 |
 | Semantic Kernel                   | Key             | [Semantic Kernel guide](https://weirapp.io/integrations/semantic-kernel) |
 
-Claude and ChatGPT sign in rather than send an API key (Claude's request-headers option, a beta only
-some organizations have, is the exception). Cursor ignores a key while the server offers sign-in, so it
-signs in too.
+Claude and ChatGPT sign in rather than send an API key (Claude's connector dialog can also send a key
+as a request header, on every plan from Free to Enterprise). Cursor ignores a key while the server
+offers sign-in, so it signs in too.
 
 ## Check that it works
 
@@ -79,23 +81,11 @@ It should call `get_usage`, which is free, and answer with your credit balance.
 
 ## Tools
 
-Each tool is named after the API operation it calls, in snake_case: `searchReddit` is
-`search_reddit`. Every connection gets these:
+Each tool is named after the API operation it calls, in snake_case: `searchX` is `search_x`. Every
+connection gets these:
 
 | Tool | Does | Credits |
 | --- | --- | --- |
-| `search_reddit` | Search public Reddit posts | 1 + 3 per Reddit post |
-| `get_reddit_post` | Get one public Reddit post | 1 + 3 per Reddit post |
-| `get_subreddit` | Get information about a public subreddit | 1 + 1 per subreddit |
-| `search_subreddit` | Search posts within one subreddit | 1 + 3 per Reddit post |
-| `get_reddit_comments` | Get a Reddit comment tree as a flat list, page by page | 1 + 3 per Reddit comment |
-| `get_subreddit_posts` | List a community's posts: hot, new, rising, top, or controversial | 1 + 3 per Reddit post |
-| `get_subreddit_comments` | Read a community's newest comments, across every post | 1 + 3 per Reddit comment |
-| `search_subreddits` | Find communities by name or topic | 1 + 1 per subreddit |
-| `get_reddit_user` | Get a Reddit account's public profile | 1 + 1 per Reddit user |
-| `get_reddit_user_posts` | List the posts an account has submitted | 1 + 3 per Reddit post |
-| `get_reddit_user_comments` | List the comments an account has made | 1 + 3 per Reddit comment |
-| `lookup_reddit` | Fetch up to 100 posts and comments, and 100 communities, in one call | 1 + 3 per Reddit post + 3 per Reddit comment + 1 per subreddit |
 | `search_x` | Search public X posts with composable filters | 1 + 1 per X post |
 | `get_x_posts` | Get up to 100 public X posts by id | 1 + 1 per X post |
 | `get_x_post` | Get one public X post | 1 + 1 per X post |
@@ -104,6 +94,7 @@ Each tool is named after the API operation it calls, in snake_case: `searchReddi
 | `get_x_quotes` | Get posts quoting an X post | 1 + 1 per X post |
 | `get_x_retweeters` | Get accounts that reposted an X post | 1 + 1 per X user result |
 | `get_x_post_edits` | Get the edit history of an X post | 1 + 1 per X post |
+| `get_x_article_by_id` | Read an X Article by its own id | 1 + 1 per X post |
 | `get_x_article` | Read an X Article | 1 + 1 per X post |
 | `get_x_users` | Get up to 100 public X profiles by id | 1 + 2 per X profile |
 | `search_x_users` | Search X accounts | 1 + 1 per X user result |
@@ -148,6 +139,8 @@ connection that was granted access to change monitors, or to webhooks, when it w
 | `update_monitor` | Update a monitor | Free |
 | `delete_monitor` | Delete a monitor | Free |
 | `run_monitor` | Queue a monitor run immediately | Free |
+| `enable_monitor_feed` | Turn on a monitor's RSS feed | Free |
+| `disable_monitor_feed` | Turn off a monitor's RSS feed | Free |
 | `list_webhooks` | List webhooks | Free |
 | `create_webhook` | Create a webhook | Free |
 | `update_webhook` | Update a webhook | Free |
@@ -158,8 +151,7 @@ connection that was granted access to change monitors, or to webhooks, when it w
 
 They are separate because a monitor keeps running, and spending credits, after the agent stops.
 
-A client that connects with an API key sees only the tools its key's scopes allow. A key created
-without Reddit lists no Reddit tools, which keeps an X-only agent's tool list short.
+A client that connects with an API key sees only the tools its key's scopes allow.
 
 ## Revoking
 
@@ -186,7 +178,7 @@ stops when you revoke that key.
   wrong key with `401` and a sign-in challenge, which some clients show as a sign-in prompt or hide.
   Send the key as `Authorization: Bearer <key>`, and check it with the free `GET /v1/whoami`.
 - **A tool returns `402`.** The account is out of credits. It clears when the month's free credits
-  return on the 1st, or when someone adds credits at https://weirapp.io/buy (from $5). Retrying
+  return on the 1st, or when someone adds credits at https://weirapp.io/buy (from $10). Retrying
   never works. The tool's error text says the day and the price: pass it on to the user.
 
 ## What agents get wrong
@@ -205,4 +197,4 @@ the approval prompt for read-only tools (Raycast's Ask and Auto modes, Goose's S
 those paid calls run without asking. Set the tools to ask first there, or put a spending rule in the
 system prompt.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

@@ -1,6 +1,6 @@
 # Errors
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/errors on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/errors on 23 December 2026. That page is always the current version.
 
 Every failure has the same shape:
 
@@ -8,14 +8,14 @@ Every failure has the same shape:
 {
   "error": {
     "code": "quota_exceeded",
-    "message": "This account is out of credits. Retrying will not clear this. Free monthly credits renew on 1 December (UTC). To keep going now, $5 buys 25,000 credits that never expire: https://weirapp.io/buy",
+    "message": "This account is out of credits. Retrying will not clear this. Free monthly credits renew on 1 December (UTC). To keep going now, $10 buys 60,000 credits that never expire: https://weirapp.io/buy",
     "retryable": false,
     "details": {
       "reason": "insufficient_credits",
       "available": 0,
       "required": 1,
       "buyUrl": "https://weirapp.io/buy",
-      "smallestPack": { "priceUsd": 5, "credits": 25000 },
+      "smallestPack": { "priceUsd": 10, "credits": 60000 },
       "freeCreditsRenewAt": "2026-12-01T00:00:00.000Z"
     }
   },
@@ -52,8 +52,12 @@ Both mean "not right now". Treating them the same is the most expensive mistake 
 
 **`429` is temporary.** You are going too fast. Wait for `Retry-After` and the same request works.
 
-**`402` is not.** The account is out of credits. It clears in two ways only: the month's free credits return on the 1st (UTC), or a person adds credits at https://weirapp.io/buy. Retrying never works. The smallest pack is $5 for 25,000
+**`402` is not.** The account is out of credits. It clears in two ways only: the month's free credits return on the 1st (UTC), or a person adds credits at https://weirapp.io/buy (from $10). Retrying never works. The smallest pack is $10 for 60,000
 credits. A retry loop on `402` runs until you stop it and never succeeds.
+
+**A Reddit `503` with `details.reason` `reddit_refusing`** means Reddit is refusing requests from
+Weir's servers, as it has since 3 November 2026. It is not charged, and retrying does not help for
+now: use X, and check https://weirapp.io/status for when Reddit is back.
 
 The error says both ways out. `message` names the day free credits return and the price of the
 smallest pack, in a sentence you can show a person as it is. `details` carries the same as fields:
@@ -84,7 +88,7 @@ The limit is a rolling minute, so budget frees up gradually rather than all at o
 
 Endpoints are weighted by how much upstream work they do. A search counts as 2 requests and a
 comment tree as 4, while a single lookup counts as 1. Each operation's
-[reference page](https://docs.weirapp.io/reference/reddit/searchReddit) states its weight. It is the work being limited,
+[reference page](https://docs.weirapp.io/reference/x/searchX) states its weight. It is the work being limited,
 not the request count.
 
 The free tier allows 30 requests a minute. Paid tiers allow more. `/v1/limits` returns the exact
@@ -101,4 +105,4 @@ it is a short default. Retrying sooner only meets the same answer.
 Each platform is its own endpoint, so one being down never affects the other. Fall back to the
 other platform, or retry with backoff.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

@@ -98,10 +98,10 @@ Every field, with its type, is in the reference: [`getXUserFollowers`](https://d
 
 ## Limits and caveats
 
-- X chooses the page size, about 70 accounts, so followers and following take no `limit`. Page with `cursor` until `meta.nextCursor` is `null`.
-- 1,000 followers take about 15 calls and cost about 1,017 credits: 15 for the calls, 2 for the profile lookup and 1,000 for the accounts. That is about $0.102 to $0.203, depending on the credit pack.
+- X chooses the page size, up to about 70 accounts, so followers and following take no `limit`. Page with `cursor` until `meta.nextCursor` is `null`.
+- 1,000 followers take about 15 calls and cost about 1,017 credits: 15 for the calls, 2 for the profile lookup and 1,000 for the accounts. That is about $0.102 to $0.169, depending on the credit pack.
 - Accounts come in the order X lists them: mostly most recent first, though X can place some accounts out of that order.
-- A protected account returns `404`: its posts and connections are visible only to accounts it approved. An account that does not exist is also `404`.
+- A protected account returns `404`: its posts and connections are visible only to accounts it approved. An account that does not exist is also `404`, and so is a suspended one, with `details.reason` set to `suspended`.
 - `GET /v1/x/users/{user}/affiliates` lists the accounts a Verified Organization names as affiliated with it. It is empty for accounts that are not Verified Organizations.
 - `GET /v1/x/users/{user}/subscriptions` lists the creators an account pays to subscribe to, where it has not hidden them. It is often empty.
 - Follower and following lists can be up to 30 minutes old. Weir keeps a short-lived copy of each answer, and a repeat inside that window returns the copy and is still billed.
@@ -110,7 +110,7 @@ Every field, with its type, is in the reference: [`getXUserFollowers`](https://d
 - **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. `GET /v1/x/users/{user}/followers` counts as 3 requests, `GET /v1/x/users/{user}/following` as 3, `GET /v1/x/users/{user}/affiliates` as 2 and `GET /v1/x/users/{user}/subscriptions` as 2.
 - **When X is busy or unreachable** the call returns `503`, costs nothing, and can be retried after `Retry-After`.
 - **What a call cost.** A failed or refused call costs nothing. Every response reports what it charged in the `x-credits-charged` header and what is left in `x-credits-remaining`.
-- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X or Reddit, and it cannot read private or protected content. It is independent and not affiliated with either platform.
+- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X, and it cannot read private or protected content. It is independent and not affiliated with X Corp.
 
 ## Related
 
@@ -131,4 +131,4 @@ The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.i
 
 Then ask in plain words. For example: "Who are the newest followers of @XDevelopers? Show the ones with the most followers."
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

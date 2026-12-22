@@ -1,7 +1,7 @@
 {
   "name": "weirapp-cli",
   "version": "0.1.0",
-  "description": "Command line for Weir: search X (Twitter) and Reddit, read profiles, posts, threads and subreddits from your terminal. Public social data API with 2,000 free credits a month.",
+  "description": "Command line for Weir: search X (Twitter), read profiles, posts, threads and replies from your terminal. Public X data API with 2,000 free credits a month.",
   "type": "module",
   "bin": {
     "weir": "bin/weir.js"
@@ -22,14 +22,14 @@
     "x",
     "twitter-api",
     "x-api",
-    "reddit",
-    "reddit-api",
     "cli",
     "social-data",
     "social-listening",
     "scraper-alternative",
     "mcp",
-    "weir"
+    "weir",
+    "tweets",
+    "twitter-search"
   ],
   "homepage": "https://weirapp.io",
   "repository": {

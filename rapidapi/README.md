@@ -1,8 +1,9 @@
-# OpenAPI 3.0 copy for API marketplaces
+# Weir on RapidAPI
 
-`openapi-3.0.json` is Weir's API description converted from the canonical OpenAPI 3.1 file at
-https://api.weirapp.io/openapi.json, for importers that only read OpenAPI 3.0 (RapidAPI Studio and
-similar). The canonical file always wins; regenerate this copy when the API changes.
+`openapi-x.json` describes the public X (Twitter) data endpoints of Weir for RapidAPI's importer,
+which reads OpenAPI 3.0. It is made from the canonical file at https://api.weirapp.io/openapi.json;
+that one always wins.
 
-Every endpoint takes `Authorization: Bearer <your Weir API key>`. Get a free key (5,000 credits a
-month) at https://weirapp.io/signup. Docs: https://docs.weirapp.io
+Calls made through RapidAPI use your RapidAPI key and your plan there. A call costs 1 credit, plus 1
+credit per post and 2 per profile it returns. The answer says what it cost in `X-Credits-Charged`,
+and calls that fail are free.

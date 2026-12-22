@@ -1,6 +1,6 @@
 {
   "name": "weir",
-  "description": "Weir: public X (Twitter) and Reddit data for Claude Code, through a remote MCP server and an agent skill.",
+  "description": "Weir: public X (Twitter) data for Claude Code, through a remote MCP server and an agent skill.",
   "owner": {
     "name": "Weir",
     "email": "support@weirapp.io"
@@ -9,7 +9,7 @@
     {
       "name": "weir",
       "source": "./",
-      "description": "Search and read public X (Twitter) and Reddit posts, threads, profiles, followers, Lists and Spaces, and run monitors, from Claude Code. Remote MCP server with OAuth sign-in, plus a skill that tells Claude when and how to use it."
+      "description": "Search and read public X (Twitter) posts, threads, replies, profiles, followers, Lists and Spaces, and run monitors, from Claude Code. Remote MCP server with OAuth sign-in, plus a skill that tells Claude when and how to use it."
     }
   ]
 }

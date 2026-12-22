@@ -1,9 +1,8 @@
-# weir: X (Twitter) and Reddit data from your terminal
+# weir: X (Twitter) data from your terminal
 
 `weir` is the command line for [Weir](https://weirapp.io), a pay-per-result API for public X (Twitter)
-and Reddit data. Search posts with X's own operators, read profiles, timelines, threads and replies,
-check where an account is based, and pull subreddit posts and comments, without an X or Reddit
-account.
+data. Search posts with X's own operators, read profiles, timelines, threads and replies, and check
+where an account is based, without an X account.
 
 ```bash
 npm install -g weirapp-cli
@@ -42,11 +41,11 @@ Needs Node.js 18 or later. No dependencies.
 | `weir x thread <id\|link>` | The author's whole thread |
 | `weir x replies <id\|link>` | Replies to a post |
 | `weir x followers <handle>` | Followers (`--pages N`) |
-| `weir reddit search <query>` | Search Reddit (`--subreddit name --sort --time --limit N`) |
-| `weir reddit posts <subreddit>` | A subreddit's posts (`--sort hot\|new\|top`) |
-| `weir reddit post <id>`, `weir reddit comments <id>` | One post, its comments |
 | `weir monitors list` | Your monitors |
 | `weir api <METHOD> <path> [json]` | Any endpoint, e.g. `weir api GET /v1/x/users/NASA/about` |
+
+The `weir reddit` commands are paused: Reddit refuses almost every request at the moment. A failed
+call costs nothing.
 
 Add `--json` to any command for the raw JSON, ready for `jq`:
 
@@ -56,9 +55,9 @@ weir x posts NASA --limit 20 --json | jq '.data[] | {createdAt, likeCount, url}'
 
 ## Pricing
 
-New accounts get 2,000 free credits each month, no card. A call costs 1 credit, plus 1 per X post,
-2 per profile and 3 per Reddit post or comment. Failed calls cost nothing. Prepaid packs never expire:
-[weirapp.io/pricing](https://weirapp.io/pricing). The CLI prints what each command cost.
+New accounts get 2,000 free credits each month, no card. A call costs 1 credit, plus 1 per post and
+2 per profile. Failed calls cost nothing. Prepaid packs start at $10 for 60,000 credits and never
+expire: [weirapp.io/pricing](https://weirapp.io/pricing). The CLI prints what each command cost.
 
 ## Also from Weir
 
@@ -68,5 +67,5 @@ New accounts get 2,000 free credits each month, no card. A call costs 1 credit, 
   [OpenAPI file](https://api.weirapp.io/openapi.json)
 - **Free tools:** [weirapp.io/tools](https://weirapp.io/tools)
 
-Weir reads public data only and never posts, likes or follows. It is not affiliated with X Corp. or
-Reddit, Inc. MIT licensed. Support: support@weirapp.io
+Weir reads public data only and never posts, likes or follows. It is not affiliated with X Corp.
+MIT licensed. Support: support@weirapp.io

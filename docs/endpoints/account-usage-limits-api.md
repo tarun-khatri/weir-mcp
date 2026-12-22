@@ -75,12 +75,12 @@ print(usage["available"], usage["balance"], usage["reserved"], usage["tier"])
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `data.balance` | integer | Credits the account holds: what is left of this month's free grant plus everything bought. Purchased credits never expire. |
+| `data.balance` | integer | Credits the account holds: what is left of this month's free grant, any referral credits, and everything bought. Purchased credits never expire. |
 | `data.reserved` | integer | Credits held by this account's calls still in flight. Each is charged what it returned and gives the rest back when it finishes. |
 | `data.available` | integer | balance minus reserved. A billed call is admitted while this covers its minimum charge; below that, calls return 402 until credits are added. |
-| `data.freeGrant` | object or null | This month's free credits, which are spent before anything bought and do not roll over. Null for a workspace that does not receive them: each person's oldest workspace does. |
+| `data.freeGrant` | object or null | This month's free credits, which are spent after packs bought from 6 December 2026 (and before older packs) and do not roll over: 2,000 a month for an account created from 18 December 2026, 5,000 for one created before. Null for a workspace that does not receive them: each person's oldest workspace does. |
 | `data.freeGrant.resetsAt` | string (date-time) | When this month's free credits expire and next month's arrive. |
-| `data.tier` | string | Raised by lifetime credit purchases, net of refunds: free, then t1 from $5, t2 from $100, t3 from $500. Spending and time never lower it. |
+| `data.tier` | string | Raised by lifetime credit purchases, net of refunds: free, then t1 with the first pack, t2 from $100, t3 from $500. Spending and time never lower it. |
 | `data.spendingPaused` | boolean | True while a refund or payment dispute on the account is resolved. Billed calls return 402 until then; free calls still work. |
 | `meta.requestId` | string | Quote it in a support request. |
 
@@ -93,7 +93,7 @@ Every field, with its type, is in the reference: [`getUsage`](https://docs.weira
 | Tier | Lifetime purchases | Requests a minute | Monitors | Webhooks | Hourly monitors |
 | --- | --- | --- | --- | --- | --- |
 | Free | $0 | 30 | 1 | 1 | No |
-| Tier 1 | $5 | 120 | 10 | 5 | Yes |
+| Tier 1 | Any pack | 120 | 10 | 5 | Yes |
 | Tier 2 | $100 | 300 | 50 | 25 | Yes |
 | Tier 3 | $500 | 600 | 200 | 100 | Yes |
 
@@ -101,13 +101,13 @@ Every field, with its type, is in the reference: [`getUsage`](https://docs.weira
 
 - These three endpoints answer any valid key, whatever its scopes, so a key can always find out why it is being refused.
 - `available` is `balance` minus `reserved`. A billed call is admitted while `available` covers its minimum charge. Below that, calls return `402` until credits are added.
-- The free grant is 5,000 credits a month. It is spent before anything bought and does not roll over, and `freeGrant.resetsAt` says when the next one arrives.
-- The tier follows lifetime purchases, net of refunds: `free`, then `t1` from $5, `t2` from $100 and `t3` from $500. Spending credits and time never lower it.
+- The free grant is 2,000 credits a month. It is spent after packs bought from 6 December 2026 and does not roll over, and `freeGrant.resetsAt` says when the next one arrives.
+- The tier follows lifetime purchases, net of refunds: `free`, then `t1` with any pack, `t2` from $100 and `t3` from $500. Spending credits and time never lower it.
 - Every metered response also reports `x-credits-charged`, `x-credits-remaining`, `ratelimit-limit`, `ratelimit-remaining` and `ratelimit-reset` in its headers.
 - `GET /health` and `GET /ready` are liveness and readiness checks. They need no key, are not metered and are not MCP tools.
 - A missing, malformed, revoked or expired key is `401`. A valid key that lacks a scope is `403`.
 - **Rate limiting is `429`** and is retryable: wait for `Retry-After`, then send the same request. The free tier allows 30 requests a minute and any purchase raises that to 120. Each call here counts as 1 request.
-- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X (Twitter) or Reddit, and it cannot read private or protected content. It is independent and not affiliated with either platform.
+- **Public data, read-only.** Weir never posts, likes, follows or sends messages on X (Twitter), and it cannot read private or protected content. It is independent and not affiliated with X Corp.
 
 ## Related
 
@@ -129,4 +129,4 @@ The same endpoints are tools on Weir's remote MCP server, `https://api.weirapp.i
 
 Then ask in plain words. For example: "What's my Weir usage?"
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.

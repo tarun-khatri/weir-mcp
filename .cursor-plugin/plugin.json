@@ -1,7 +1,7 @@
 {
   "name": "weir",
-  "version": "1.1.0",
-  "description": "Public X (Twitter) and Reddit data for Cursor: search, posts, threads, profiles, followers, Lists, Spaces and monitors, through Weir's remote MCP server. 5,000 free credits every month.",
+  "version": "1.2.0",
+  "description": "Public X (Twitter) data for Cursor: search, posts, threads, replies, profiles, followers, Lists, Spaces and monitors, through Weir's remote MCP server. Read-only. 2,000 free credits a month, no card.",
   "author": {
     "name": "Weir",
     "email": "support@weirapp.io"
@@ -9,6 +9,15 @@
   "homepage": "https://weirapp.io/integrations/cursor",
   "repository": "https://github.com/tarun-khatri/weir-mcp",
   "license": "MIT",
-  "keywords": ["twitter", "x", "reddit", "social-data", "social-listening", "mcp"],
+  "keywords": [
+    "twitter",
+    "x",
+    "twitter-api",
+    "x-api",
+    "tweets",
+    "social-data",
+    "social-listening",
+    "mcp"
+  ],
   "logo": "assets/logo.svg"
 }

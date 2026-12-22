@@ -1,33 +1,12 @@
 # Response shapes
 
-> Part of the Weir docs for public Reddit and X (Twitter) data. Copied from https://docs.weirapp.io/response-shapes on 12 November 2026. That page is always the current version.
+> Part of the Weir docs for public X (Twitter) data. Copied from https://docs.weirapp.io/response-shapes on 23 December 2026. That page is always the current version.
 
 Each platform returns its own fields, under its own names. Nothing is renamed, nothing is dropped
 to make the shapes match.
 
-## A Reddit post
-
-```json
-{
-  "id": "1t4k9x2",
-  "subreddit": "saas",
-  "title": "Our checkout has been failing since Tuesday",
-  "selftext": "We've had three customers report…",
-  "author": "eng_at_acme",
-  "permalink": "/r/saas/comments/1t4k9x2/…",
-  "url": "https://www.reddit.com/r/saas/comments/1t4k9x2/…",
-  "score": 212,
-  "upvoteRatio": 0.94,
-  "numComments": 47,
-  "over18": false,
-  "createdUtc": 1785582262,
-  "createdAt": "2026-07-30T11:04:22.000Z"
-}
-```
-
-- `score` is upvotes minus downvotes. It can be negative, and Reddit fuzzes it.
-- `author` is a username string. A deleted author is the literal `"[deleted]"`.
-- `createdUtc` and `createdAt` are the same instant, in both formats.
+Reddit is paused: it has refused requests from Weir's servers since 3 November 2026, so its
+endpoints answer `503`, uncharged. X is not affected.
 
 ## An X post
 
@@ -56,6 +35,30 @@ to make the shapes match.
 
 - `id` is a string because it exceeds 2^53. Parsing it as a number corrupts it.
 - Counts are nullable. `null` means X did not report it, not zero.
+
+## A Reddit post
+
+```json
+{
+  "id": "1t4k9x2",
+  "subreddit": "saas",
+  "title": "Our checkout has been failing since Tuesday",
+  "selftext": "We've had three customers report…",
+  "author": "eng_at_acme",
+  "permalink": "/r/saas/comments/1t4k9x2/…",
+  "url": "https://www.reddit.com/r/saas/comments/1t4k9x2/…",
+  "score": 212,
+  "upvoteRatio": 0.94,
+  "numComments": 47,
+  "over18": false,
+  "createdUtc": 1785582262,
+  "createdAt": "2026-07-30T11:04:22.000Z"
+}
+```
+
+- `score` is upvotes minus downvotes. It can be negative, and Reddit fuzzes it.
+- `author` is a username string. A deleted author is the literal `"[deleted]"`.
+- `createdUtc` and `createdAt` are the same instant, in both formats.
 
 ## Three things that will trip you up
 
@@ -116,4 +119,4 @@ so counts can trail the live site by up to the window:
 To track a count over time, read it once a day or once an hour: a tighter loop sees the same
 number until the window ends.
 
-Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp. or Reddit, Inc.
+Docs: https://docs.weirapp.io · Pricing: https://weirapp.io/pricing · Not affiliated with X Corp.
