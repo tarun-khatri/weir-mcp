@@ -18,7 +18,7 @@
    "name": "Users and followers"
   },
   {
-   "name": "Lists and Spaces"
+   "name": "Lists"
   }
  ],
  "paths": {
@@ -1737,11 +1737,77 @@
     }
    }
   },
+  "/v1/x/lists/{id}": {
+   "get": {
+    "operationId": "getXList",
+    "tags": [
+     "Lists"
+    ],
+    "summary": "Get a List",
+    "description": "Returns a List's name, description, owner, and member and follower counts. Read its members with \"Get the members of a List\" and its timeline with \"Get the tweets of a List\". 404 when the List does not exist or is private.\n\nCost: 1 credit, plus 2 credits per List returned. A call that fails is free.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "Numeric List id: the digits after `/i/lists/` in a List's URL.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "4143408"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "data": {
+          "id": "1585430245762441216",
+          "name": "API builders",
+          "description": "People shipping public APIs.",
+          "url": "https://x.com/i/lists/1585430245762441216",
+          "createdAt": "2022-10-27T00:00:00.000Z",
+          "memberCount": 63,
+          "subscriberCount": 7,
+          "ownerId": "1593274519387648000",
+          "owner": {
+           "id": "1593274519387648000",
+           "username": "example_dev",
+           "name": "Example Developer",
+           "verified": true,
+           "followersCount": 12840,
+           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
+          }
+         },
+         "meta": {
+          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, or not public. Free."
+     },
+     "429": {
+      "description": "Too many calls at once. Wait as long as Retry-After says."
+     },
+     "503": {
+      "description": "X did not answer. Free; try again."
+     }
+    }
+   }
+  },
   "/v1/x/lists/{id}/posts": {
    "get": {
     "operationId": "getXListPosts",
     "tags": [
-     "Lists and Spaces"
+     "Lists"
     ],
     "summary": "Get the tweets of a List",
     "description": "Returns recent posts from the List's members, newest first: the same feed the List shows on X. X chooses the page size (up to about 100 posts), so there is no `limit`; paginate with `meta.nextCursor`.\n\nCost: 1 credit, plus 1 credit per tweet returned. A call that fails is free.",
@@ -1846,7 +1912,7 @@
    "get": {
     "operationId": "getXListMembers",
     "tags": [
-     "Lists and Spaces"
+     "Lists"
     ],
     "summary": "Get the members of a List",
     "description": "Returns the accounts in a List, as X orders them. Lists are curated, so this is a quick way to find the accounts that matter on a topic. Paginate with `meta.nextCursor`, which is null after the last page.\n\nCost: 1 credit, plus 1 credit per account returned. A call that fails is free.",
@@ -1918,111 +1984,6 @@
          "meta": {
           "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b",
           "nextCursor": "1f0c9a7b3e2d4c5b6a798877.eyJ2IjoxfQ"
-         }
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "Not found, or not public. Free."
-     },
-     "429": {
-      "description": "Too many calls at once. Wait as long as Retry-After says."
-     },
-     "503": {
-      "description": "X did not answer. Free; try again."
-     }
-    }
-   }
-  },
-  "/v1/x/spaces/{id}": {
-   "get": {
-    "operationId": "getXSpace",
-    "tags": [
-     "Lists and Spaces"
-    ],
-    "summary": "Get a Space",
-    "description": "Returns a Space (a live audio room): its title, state (`NotStarted`, `Running`, or `Ended`), schedule, host, speakers, and audience counts, and whether a replay is available. Listeners are included only with `listeners=true`. 404 when the Space does not exist.\n\nCost: 1 credit, plus 2 credits per Space returned. A call that fails is free.",
-    "parameters": [
-     {
-      "name": "id",
-      "in": "path",
-      "required": true,
-      "description": "Space id: the code after `/i/spaces/` in a Space's URL.",
-      "schema": {
-       "type": "string"
-      },
-      "example": "1EmYQXopaEYVO"
-     },
-     {
-      "name": "listeners",
-      "in": "query",
-      "required": false,
-      "description": "Include the listener list. Off by default: it can be long, and it names individuals who only listened.",
-      "schema": {
-       "type": "string",
-       "enum": [
-        "true",
-        "false"
-       ],
-       "default": "false"
-      },
-      "example": "false"
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        },
-        "example": {
-         "data": {
-          "id": "1YqKDqWqdPLJV",
-          "url": "https://x.com/i/spaces/1YqKDqWqdPLJV",
-          "state": "Ended",
-          "title": "Office hours: search filters",
-          "createdAt": "2026-07-01T17:00:00.000Z",
-          "scheduledStart": null,
-          "startedAt": "2026-07-01T17:01:00.000Z",
-          "endedAt": "2026-07-01T18:00:00.000Z",
-          "updatedAt": "2026-07-01T18:00:01.000Z",
-          "creatorId": "1593274519387648000",
-          "creator": {
-           "id": "1593274519387648000",
-           "username": "example_dev",
-           "name": "Example Developer",
-           "verified": true,
-           "followersCount": 12840,
-           "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg"
-          },
-          "isLocked": false,
-          "disallowJoin": false,
-          "isSpaceAvailableForReplay": true,
-          "isSpaceAvailableForClipping": true,
-          "totalLiveListeners": 0,
-          "totalReplayWatched": 214,
-          "participantCount": 2,
-          "participants": {
-           "admins": [
-            {
-             "id": "1593274519387648000",
-             "username": "example_dev",
-             "name": "Example Developer",
-             "profileImageUrl": "https://pbs.twimg.com/profile_images/1593274519387648000/avatar_normal.jpg",
-             "verified": true,
-             "isMutedByAdmin": false,
-             "isMutedByGuest": false
-            }
-           ],
-           "speakers": [],
-           "listeners": []
-          }
-         },
-         "meta": {
-          "requestId": "6f1c2a9e-3b4d-4e5f-8a7b-9c0d1e2f3a4b"
          }
         }
        }
