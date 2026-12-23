@@ -24,7 +24,7 @@
  "paths": {
   "/v1/x/search": {
    "post": {
-    "operationId": "searchX",
+    "operationId": "Search tweets",
     "tags": [
      "Posts (tweets)"
     ],
@@ -260,7 +260,7 @@
   },
   "/v1/x/posts/{id}": {
    "get": {
-    "operationId": "getXPost",
+    "operationId": "Get a tweet by id",
     "tags": [
      "Posts (tweets)"
     ],
@@ -353,7 +353,7 @@
   },
   "/v1/x/posts": {
    "get": {
-    "operationId": "getXPosts",
+    "operationId": "Get up to 100 tweets by id",
     "tags": [
      "Posts (tweets)"
     ],
@@ -451,7 +451,7 @@
   },
   "/v1/x/posts/{id}/replies": {
    "get": {
-    "operationId": "getXReplies",
+    "operationId": "Get replies to a tweet",
     "tags": [
      "Posts (tweets)"
     ],
@@ -585,7 +585,7 @@
   },
   "/v1/x/posts/{id}/thread": {
    "get": {
-    "operationId": "getXThread",
+    "operationId": "Get the whole thread of a tweet",
     "tags": [
      "Posts (tweets)"
     ],
@@ -680,7 +680,7 @@
   },
   "/v1/x/posts/{id}/quotes": {
    "get": {
-    "operationId": "getXQuotes",
+    "operationId": "Get quotes of a tweet",
     "tags": [
      "Posts (tweets)"
     ],
@@ -813,7 +813,7 @@
   },
   "/v1/x/posts/{id}/retweeters": {
    "get": {
-    "operationId": "getXRetweeters",
+    "operationId": "Get accounts that retweeted a tweet",
     "tags": [
      "Posts (tweets)"
     ],
@@ -906,7 +906,7 @@
   },
   "/v1/x/users/{user}": {
    "get": {
-    "operationId": "getXUser",
+    "operationId": "Get a user's profile",
     "tags": [
      "Users and followers"
     ],
@@ -974,7 +974,7 @@
   },
   "/v1/x/users": {
    "get": {
-    "operationId": "getXUsers",
+    "operationId": "Get up to 100 profiles by id",
     "tags": [
      "Users and followers"
     ],
@@ -1047,7 +1047,7 @@
   },
   "/v1/x/users/search": {
    "post": {
-    "operationId": "searchXUsers",
+    "operationId": "Search users",
     "tags": [
      "Users and followers"
     ],
@@ -1138,7 +1138,7 @@
   },
   "/v1/x/users/{user}/posts": {
    "get": {
-    "operationId": "getXUserPosts",
+    "operationId": "Get a user's tweets",
     "tags": [
      "Users and followers"
     ],
@@ -1256,7 +1256,7 @@
   },
   "/v1/x/users/{user}/replies": {
    "get": {
-    "operationId": "getXUserReplies",
+    "operationId": "Get a user's tweets and replies",
     "tags": [
      "Users and followers"
     ],
@@ -1374,7 +1374,7 @@
   },
   "/v1/x/users/{user}/media": {
    "get": {
-    "operationId": "getXUserMedia",
+    "operationId": "Get a user's photos and videos",
     "tags": [
      "Users and followers"
     ],
@@ -1507,7 +1507,7 @@
   },
   "/v1/x/users/{user}/followers": {
    "get": {
-    "operationId": "getXUserFollowers",
+    "operationId": "Get a user's followers",
     "tags": [
      "Users and followers"
     ],
@@ -1587,7 +1587,7 @@
   },
   "/v1/x/users/{user}/following": {
    "get": {
-    "operationId": "getXUserFollowing",
+    "operationId": "Get the accounts a user follows",
     "tags": [
      "Users and followers"
     ],
@@ -1667,7 +1667,7 @@
   },
   "/v1/x/users/{user}/about": {
    "get": {
-    "operationId": "getXUserAbout",
+    "operationId": "Get a user's country and account details",
     "tags": [
      "Users and followers"
     ],
@@ -1739,7 +1739,7 @@
   },
   "/v1/x/lists/{id}": {
    "get": {
-    "operationId": "getXList",
+    "operationId": "Get a List",
     "tags": [
      "Lists"
     ],
@@ -1805,7 +1805,7 @@
   },
   "/v1/x/lists/{id}/posts": {
    "get": {
-    "operationId": "getXListPosts",
+    "operationId": "Get the tweets of a List",
     "tags": [
      "Lists"
     ],
@@ -1910,7 +1910,7 @@
   },
   "/v1/x/lists/{id}/members": {
    "get": {
-    "operationId": "getXListMembers",
+    "operationId": "Get the members of a List",
     "tags": [
      "Lists"
     ],
@@ -2003,7 +2003,7 @@
   },
   "/v1/x/posts/{id}/article": {
    "get": {
-    "operationId": "getXArticle",
+    "operationId": "Read an X Article (long post)",
     "tags": [
      "Posts (tweets)"
     ],
