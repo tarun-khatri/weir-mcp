@@ -14,9 +14,7 @@ Full documentation in one file: `https://weirapp.io/llms-full.txt`
 Every response is JSON. Searches and timelines page by opaque cursor. Weir is an independent service,
 not affiliated with X Corp.
 
-**Reddit is paused.** Weir also has Reddit endpoints, but Reddit has refused its servers since
-3 November 2026: they answer `503`, uncharged. Do not call them. If the user asks for Reddit, say it
-is unavailable for now and offer X.
+Weir has no Reddit data. If the user asks for Reddit, say so, and offer X.
 
 ---
 
@@ -98,8 +96,6 @@ Every connection gets these tools. Each is named after its operation in snake_ca
 | `get_usage` | Credit balance, holds, and this month's free grant | Free |
 | `get_limits` | Ceilings imposed by the account's tier | Free |
 | `get_identity` | Identify the account and scopes behind this key | Free |
-
-Reddit is paused: it has refused requests from Weir's servers since 3 November 2026, so its endpoints answer `503`, uncharged, until that changes. The MCP server does not list its 12 tools meanwhile: `search_reddit`, `get_reddit_post`, `get_subreddit`, `search_subreddit`, `get_reddit_comments`, `get_subreddit_posts`, `get_subreddit_comments`, `search_subreddits`, `get_reddit_user`, `get_reddit_user_posts`, `get_reddit_user_comments`, `lookup_reddit`.
 
 Monitor and webhook tools are added only on a connection that was granted monitor or webhook access when it was approved:
 `create_monitor`, `update_monitor`, `delete_monitor`, `run_monitor`, `enable_monitor_feed`, `disable_monitor_feed`, `list_webhooks`, `create_webhook`, `update_webhook`, `delete_webhook`, `test_webhook`, `list_webhook_deliveries`, `get_webhook_delivery`.
@@ -307,23 +303,6 @@ Credits are written as the per-call charge plus the per-result charge.
 - `GET /v1/usage`: Credit balance, holds, and this month's free grant. Credits: Free.
 - `GET /v1/limits`: Ceilings imposed by the account's tier. Credits: Free.
 - `GET /v1/whoami`: Identify the account and scopes behind this key. Credits: Free.
-
-### Reddit (paused)
-
-Reddit is paused: it has refused requests from Weir's servers since 3 November 2026, so its endpoints answer `503`, uncharged, until that changes.
-
-- `POST /v1/reddit/search`: Search public Reddit posts. Credits: 1 + 3 per Reddit post.
-- `GET /v1/reddit/posts/{id}`: Get one public Reddit post. Credits: 1 + 3 per Reddit post.
-- `GET /v1/reddit/subreddits/{name}`: Get information about a public subreddit. Credits: 1 + 1 per subreddit.
-- `POST /v1/reddit/subreddits/{name}/search`: Search posts within one subreddit. Credits: 1 + 3 per Reddit post.
-- `GET /v1/reddit/posts/{id}/comments`: Get a Reddit comment tree as a flat list, page by page. Credits: 1 + 3 per Reddit comment.
-- `GET /v1/reddit/subreddits/{name}/posts`: List a community's posts: hot, new, rising, top, or controversial. Credits: 1 + 3 per Reddit post.
-- `GET /v1/reddit/subreddits/{name}/comments`: Read a community's newest comments, across every post. Credits: 1 + 3 per Reddit comment.
-- `POST /v1/reddit/search/subreddits`: Find communities by name or topic. Credits: 1 + 1 per subreddit.
-- `GET /v1/reddit/users/{username}`: Get a Reddit account's public profile. Credits: 1 + 1 per Reddit user.
-- `GET /v1/reddit/users/{username}/posts`: List the posts an account has submitted. Credits: 1 + 3 per Reddit post.
-- `GET /v1/reddit/users/{username}/comments`: List the comments an account has made. Credits: 1 + 3 per Reddit comment.
-- `POST /v1/reddit/lookup`: Fetch up to 100 posts and comments, and 100 communities, in one call. Credits: 1 + 3 per Reddit post + 3 per Reddit comment + 1 per subreddit.
 <!-- /generated:endpoints -->
 
 ### Monitors, for anything continuous
@@ -353,17 +332,13 @@ Results can go to Discord, Slack, Telegram, an RSS feed or any HTTPS URL.
 <!-- generated:monitor-kinds -->
 | Kind | Watches | Fields |
 | --- | --- | --- |
-| `search` | A phrase, across sources | `query`, `sources` |
-| `subreddit` | One community's new posts | `subreddit`, optional `query`, optional `includeNsfw` |
-| `subreddit_comments` | One community's new comments | `subreddit`, optional `query`, optional `includeNsfw` |
-| `reddit_user` | One Reddit account's posts and comments | `username`, optional `include`, optional `includeNsfw` |
+| `search` | A phrase or an X search | `query`, `sources` |
 | `x_user` | One account's posts | `handle`, optional `skipReposts`, optional `minLikes`, optional `query` |
-| `reddit_thread` | New comments on one Reddit post | `postId` |
+| `x_accounts` | The new posts of up to 50 X accounts, live (Weir Pro) | `handles`, optional `skipReposts`, optional `includeReplies`, optional `query` |
 | `x_thread` | New replies to one X post | `postId` |
 <!-- /generated:monitor-kinds -->
 
-The Reddit kinds are paused with the rest of Reddit. Identifiers are normalised, so pass a URL or an
-`@` handle as-is.
+Identifiers are normalised, so pass a URL or an `@` handle as-is.
 
 `schedule` is `manual`, `15min`, `hourly`, `daily`, or `weekly`. **Hourly and every 15 minutes need
 a paid tier**; the free tier allows manual, daily, and weekly. Tiers also cap how many monitors exist,
@@ -375,8 +350,8 @@ including `errorSummary` when a run had trouble, and `POST /v1/monitors/{id}/run
 now. That last one returns **202 with a job id**. The run happens in the background, so poll the
 runs endpoint rather than expecting results in the response.
 
-Results are deduplicated by content, not by id, so an edited post or one re-surfaced under a
-different id does not re-alert.
+Results are deduplicated by author and text, not by id: the same text posted again under a new id does
+not re-alert, and an edited post, whose text is new, does.
 
 ### Webhooks
 
@@ -458,8 +433,9 @@ Status codes carry distinct meanings. **Do not treat them all as retryable.**
 | `403` | The key lacks a required scope | Tell the user which scope; do not retry. |
 | `404` | No such resource | Not an error condition; the thing does not exist. |
 | `409` | A tier limit would be exceeded | Tell the user. Remove a monitor or webhook, or they add credits to reach a higher tier. |
-| `429` | Too fast, or X is busy | Wait for `Retry-After`, then retry. This one _is_ retryable. With `details.reason` `"credits_held"`, the account's last credits are held by its own in-flight calls; it clears within seconds. When the message says accounts that have bought credits are served first, tell the user once per conversation that any credit pack (from $10) gives their account priority, with the link from the error, then retry after the delay. |
-| `503` | X could not be reached | Retryable, and not charged. Wait for `Retry-After`. If `details.reason` is `reddit_refusing`, you called a Reddit endpoint: Reddit is paused, so do not retry. |
+| `410` | A call that Weir no longer offers | Do not retry. |
+| `429` | Too fast, or X is busy | Wait for `Retry-After`, then retry. This one _is_ retryable. With `details.reason` `"credits_held"`, the account's last credits are held by its own in-flight calls; it clears within seconds. When the message says what gives this account priority, tell the user once per conversation, with the price and the link from the message, then retry after the delay. |
+| `503` | X could not be reached | Retryable, and not charged. Wait for `Retry-After`. |
 
 `402` and `429` are deliberately different codes because they need opposite responses. Never back
 off and retry a `402`.

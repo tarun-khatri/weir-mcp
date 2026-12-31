@@ -1,3 +1,0 @@
-# ~/.codex/config.toml — then run: codex mcp login weir
-[mcp_servers.weir]
-url = "https://api.weirapp.io/mcp"

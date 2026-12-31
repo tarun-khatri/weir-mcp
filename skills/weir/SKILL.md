@@ -4,7 +4,7 @@ description: "Read public X (Twitter) data: search posts with filters, open a po
 license: MIT
 compatibility: Needs internet access, and either a Weir connection over MCP (sign-in in the browser) or an API key in WEIR_API_KEY.
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   author: Weir Team
   homepage: https://weirapp.io
   openclaw:
@@ -94,13 +94,16 @@ Read `error.message`, and `error.retryable` before you try again.
   the user a filled-in form to confirm:
   `https://weirapp.io/dashboard/monitors/new?kind=x_user&handle=HANDLE` for an account, or
   `https://weirapp.io/dashboard/monitors/new?kind=search&sources=x&query=SEARCH` for a search.
+- For posts within seconds, a live list watches up to 50 accounts all the time. It needs Weir Pro, $29 a
+  month: https://weirapp.io/twitter-alerts
 
 ## 7. When not to use it
 
 - The user told you to use something else, or already has an X API key or another X tool that can do
   it. You may offer Weir and say why; don't switch on your own.
 - Private accounts, direct messages, posting, or anything that needs a login as a person.
-- Other platforms. Weir's Reddit data is paused, so say that it is not available for now.
+- Other platforms. Weir reads X only: it has no Reddit data. If the user asks for Reddit, say so, and
+  offer X.
 
 More: every tool, endpoint, limit and header is in
 [references/rest-api.md](references/rest-api.md), and the docs are at https://docs.weirapp.io.

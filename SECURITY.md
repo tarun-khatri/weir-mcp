@@ -13,8 +13,6 @@ that the service slows down for others.
 
 - Manifests, a skill and configuration files that point AI apps at one address,
   `https://api.weirapp.io/mcp`. They hold no keys and run no code.
-- A command line (`cli/`) and store packages (`apify/`, `dify/`) that call `https://api.weirapp.io`
-  and nothing else.
 
 The server itself is hosted by Weir and is not in this repository.
 
